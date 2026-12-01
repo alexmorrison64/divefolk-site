@@ -68,12 +68,13 @@
   <p>DiveFolk is free and independent. It is not affiliated with PADI, DAN, Shearwater or any dive computer maker; their names are used only to say what DiveFolk works with.</p>
   <p>&copy; 2026 DiveFolk</p>
 </div></footer>
+<script src="suggest.js"></script>
 <script>
 (function () {
   const q = document.getElementById('q'), list = document.getElementById('results'), msg = document.getElementById('searchmsg');
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  let index = null;
+  let index = null, wordCounts = null;
   async function run(term) {
     term = term.trim();
     history.replaceState(null, '', term ? 'search.html?q=' + encodeURIComponent(term) : 'search.html');
@@ -92,6 +93,11 @@
       return all ? { e, score } : null;
     }).filter(Boolean).sort((a, b) => b.score - a.score).filter((r, i, arr) => arr.findIndex(o => o.e.t === r.e.t && o.e.x.slice(0, 80) === r.e.x.slice(0, 80)) === i).slice(0, 30);
     msg.textContent = scored.length ? `${scored.length} result${scored.length === 1 ? '' : 's'} for "${term}"` : `Nothing found for "${term}". Try a shorter or different word.`;
+    if (!scored.length) {
+      if (!wordCounts) { try { wordCounts = await (await fetch('search-words.json')).json(); } catch (e) { wordCounts = {}; } }
+      const better = window.dfSuggest ? window.dfSuggest(term, wordCounts) : null;
+      if (better && q.value.trim() === term) msg.innerHTML = `Nothing found for "${esc(term)}". Did you mean <a href="search.html?q=${encodeURIComponent(better)}" data-q="${esc(better)}">${esc(better)}</a>?`;
+    }
     const snip = x => { const lx = norm(x); const i = Math.max(0, Math.min(...words.map(w => { const k = lx.indexOf(w); return k < 0 ? 1e9 : k; })) - 60); return (i > 0 ? '... ' : '') + x.slice(i, i + 220) + (x.length > i + 220 ? ' ...' : ''); };
     list.innerHTML = scored.map(({ e }) => `<li><a href="${esc(e.u)}"><b>${esc(e.t)}</b></a><span class="small muted">${esc(e.p)}</span><p>${esc(snip(e.x))}</p></li>`).join('');
   }
@@ -99,6 +105,7 @@
   q.value = start; run(start);
   let t; q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => run(q.value), 200); });
   q.form.addEventListener('submit', e => { e.preventDefault(); run(q.value); });
+  msg.addEventListener('click', e => { const a = e.target.closest('a[data-q]'); if (!a) return; e.preventDefault(); q.value = a.dataset.q; run(q.value); });
   q.focus();
 })();
 </script>
