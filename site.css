@@ -373,3 +373,7 @@ h2[id], .card[id] { scroll-margin-top: 16px; }
 .chipbtn { min-height: 40px; padding: 6px 14px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: 600 0.95rem/1.2 var(--body); cursor: pointer; }
 .chipbtn[aria-pressed="true"] { background: var(--ocean); border-color: var(--ocean); color: var(--ocean-ink); }
 .news-item[hidden], .news-week[hidden] { display: none; }
+/* Trips page: list of trip reports at the top of the section */
+.tripindex { display: grid; gap: 8px; scroll-margin-top: 16px; }
+.tripindex-links { display: flex; gap: 8px; flex-wrap: wrap; }
+.tripindex-links a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 14px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); font-weight: 600; text-decoration: none; }
