@@ -367,4 +367,8 @@ input[type=number] { width: 90px; }
 .onpage summary { font-weight: 700; cursor: pointer; color: var(--ocean); }
 .onpage ul { margin: 10px 0 2px; padding-left: 20px; display: grid; gap: 6px; }
 @media (min-width: 900px) { .onpage ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; } }
-h2[id] { scroll-margin-top: 16px; }
+h2[id], .card[id] { scroll-margin-top: 16px; }
+/* Small jump links under a page intro */
+.jumplinks { display: flex; gap: 10px; flex-wrap: wrap; }
+.jumplinks a { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 16px; border: 2px solid var(--ocean); border-radius: 999px; color: var(--ocean); font-weight: 700; text-decoration: none; }
+.jumplinks a:hover { background: var(--ocean); color: var(--ocean-ink); }
