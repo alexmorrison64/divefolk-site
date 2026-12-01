@@ -124,7 +124,7 @@ function loop(ts) {
 const WX = lon => (lon + 180) / 360 * 2000, WY = lat => (84 - lat) * 2000 / 360, DEG = 2000 / 360;
 const NS = "http://www.w3.org/2000/svg";
 const M = {b: 1, k: 1, tx: 0, ty: 0, W: 0, H: 0, ready: false, dragged: false};
-const KMAX = () => 14 / M.b, kFill = () => Math.max(1, M.H / (789 * M.b));
+const KMAX = () => 26 / M.b, kFill = () => Math.max(1, M.H / (789 * M.b));
 function drawMap() {
   $("land").setAttribute("d", window.DF_WORLD || "");
   let g = "";
@@ -173,10 +173,58 @@ function fly(k, cx, cy) {
   requestAnimationFrame(step);
 }
 function home() { setK(kFill(), WX(-50), WY(14)); }
+/* map detail (tipreef-detail.js, Natural Earth) loads the first time someone zooms in. zl() matches web map zoom levels. */
+const zl = s => Math.log2(s * 7.8125);
+const DL = {}, cityPool = []; let DET = null, detAsked = false;
+const LAYERS = [
+  ["land", 3.5, {fill: "#efe1b8", stroke: "#a88d55", "stroke-width": ".8", "stroke-linejoin": "round"}],
+  ["lakes", 3.5, {fill: "#7cc0e4", stroke: "#4f9fcf", "stroke-width": ".6"}],
+  ["rivers1", 3.5, {fill: "none", stroke: "#4f9fcf", "stroke-width": "1.1", "stroke-linecap": "round"}],
+  ["rivers2", 5.5, {fill: "none", stroke: "#4f9fcf", "stroke-width": ".9", "stroke-linecap": "round"}],
+  ["states", 3, {fill: "none", stroke: "#8f7646", "stroke-width": "1", "stroke-dasharray": "5 3"}],
+  ["roads1", 4, {fill: "none", stroke: "#d0643a", "stroke-width": "1.5", "stroke-opacity": ".85", "stroke-linecap": "round"}],
+  ["roads2", 5.5, {fill: "none", stroke: "#d0643a", "stroke-width": "1.2", "stroke-opacity": ".8", "stroke-linecap": "round"}]];
+function loadDetail() {
+  if (detAsked) return; detAsked = true;
+  const sc = document.createElement("script"); sc.src = "tipreef-detail.js"; sc.async = true;
+  sc.onload = () => { if (window.DF_DETAIL) { DET = window.DF_DETAIL; buildDetail(); render(); } };
+  sc.onerror = () => { detAsked = false; };
+  document.head.appendChild(sc);
+}
+function buildDetail() {
+  for (const [k, , at] of LAYERS) {
+    const p = document.createElementNS(NS, "path"); p.setAttribute("d", DET[k] || ""); p.setAttribute("transform", "scale(.1)");
+    p.setAttribute("vector-effect", "non-scaling-stroke"); for (const a in at) p.setAttribute(a, at[a]);
+    p.style.display = "none"; $("detail").appendChild(p); DL[k] = p;
+  }
+}
+function placeDetail(s) {
+  const z = zl(s);
+  if (z >= 2.8) loadDetail();
+  if (!DET) { $("cities").hidden = true; return; }
+  for (const [k, min] of LAYERS) DL[k].style.display = z >= min ? "" : "none";
+  $("land").style.display = z >= 3.5 ? "none" : "";
+  const box = $("cities"); box.hidden = z < 3; if (z < 3) return;
+  const used = [], pins = tips.filter(t => t.ll && !t.pin.classList.contains("inclu")).map(t => ({x: M.tx + WX(t.ll[0]) * s - 24, y: M.ty + WY(t.ll[1]) * s - 56, w: 48, h: 58}));
+  const hit = r => used.concat(pins).some(u => r.x < u.x + u.w && u.x < r.x + r.w && r.y < u.y + u.h && u.y < r.y + r.h);
+  let n = 0;
+  for (const c of DET.cities) {
+    if (c[2] > z + .6) break;
+    const x = M.tx + c[0] * s, y = M.ty + c[1] * s;
+    if (x < -10 || y < -10 || x > M.W + 10 || y > M.H + 10) continue;
+    const r = {x: x - 5, y: y - 9, w: c[3].length * 6.4 + 16, h: 18};
+    if (hit(r)) continue;
+    used.push(r);
+    let el = cityPool[n]; if (!el) { el = document.createElement("span"); el.className = "city"; box.appendChild(el); cityPool.push(el); }
+    el.textContent = c[3]; el.style.transform = `translate(${(x - 4).toFixed(1)}px,${(y - 9).toFixed(1)}px)`; el.hidden = false;
+    if (++n >= 80) break;
+  }
+  for (let i = n; i < cityPool.length; i++) cityPool[i].hidden = true;
+}
 function render() {
   if (!M.ready || view !== "map") return; const s = M.b * M.k;
   $("world").setAttribute("transform", `translate(${M.tx.toFixed(1)} ${M.ty.toFixed(1)}) scale(${s.toFixed(5)})`);
-  placePins(s); placeLabels(s);
+  placePins(s); placeLabels(s); placeDetail(s);
   $("zout").disabled = M.k <= 1.001; $("zin").disabled = M.k >= KMAX() - .001;
 }
 const clPool = [];
@@ -193,7 +241,9 @@ function placePins(s) {
     }
     act.forEach(p => groups.push([p]));
   }
-  pts.forEach(p => p.t.pin.classList.remove("inclu"));
+  pts.forEach(p => p.t.pin.classList.remove("inclu", "lab"));
+  /* zoomed in: name each pin whose label has room */
+  if (s >= 3) { const boxes = []; for (const p of act) { const w = Math.min(200, p.t.title.length * 7.4 + 18), r = {x: p.x - w / 2, y: p.y - 82, w, h: 26}; if (boxes.some(u => r.x < u.x + u.w && u.x < r.x + r.w && r.y < u.y + u.h && u.y < r.y + r.h)) continue; boxes.push(r); p.t.pin.classList.add("lab"); } }
   let ci = 0;
   for (const g of groups) {
     if (g.length === 1) { const p = g[0]; p.t.pin.style.transform = `translate(${(p.x - 22).toFixed(1)}px,${(p.y - 54).toFixed(1)}px)`; continue; }
@@ -250,7 +300,10 @@ function makePin(t) {
   const T = TYPES[t.t], b = document.createElement("button"); b.type = "button";
   b.className = "pin" + (t.pending ? " pending" : ""); b.style.setProperty("--cc", T.col);
   b.innerHTML = `<span class="head">${art(T.c, T.col)}</span><span class="ptag"></span>`;
-  b.querySelector(".ptag").textContent = t.title + (t.pending ? " (waiting for review)" : "");
+  const tag = b.querySelector(".ptag"), note = t.note.length > 110 ? t.note.slice(0, 107).replace(/\s+\S*$/, "") + "..." : t.note;
+  tag.innerHTML = "<b></b><span class=\"pd\"></span><span class=\"pn\"></span>";
+  tag.querySelector("b").textContent = t.title + (t.pending ? " (waiting for review)" : "");
+  tag.querySelector(".pd").textContent = `${T.n}, ${t.place}`; tag.querySelector(".pn").textContent = note;
   b.setAttribute("aria-label", `${T.lab}, ${T.n}: ${t.title}, ${t.place}`);
   b.onclick = () => { if (M.dragged) return; open(t.id); };
   (t.ll ? $("pins") : $("traypins")).appendChild(b); t.pin = b;
@@ -292,6 +345,7 @@ mapEl.addEventListener("keydown", e => {
 $("zin").onclick = () => { const c = center(); fly(M.k * 2, c[0], c[1]); };
 $("zout").onclick = () => { const c = center(); fly(M.k / 2, c[0], c[1]); };
 $("zall").onclick = () => fly(1, 1000, 394.5);
+$("mtog").onclick = () => { const open = $("mmore").hidden; $("mmore").hidden = !open; $("mtog").setAttribute("aria-expanded", open); };
 function setView(v) {
   view = v; $("vreef").setAttribute("aria-pressed", v === "reef"); $("vmap").setAttribute("aria-pressed", v === "map");
   scene.hidden = v !== "reef"; mapEl.hidden = v !== "map";
