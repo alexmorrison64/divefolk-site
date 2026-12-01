@@ -206,6 +206,9 @@ function placeDetail(s) {
   $("land").style.display = z >= 3.5 ? "none" : "";
   const box = $("cities"); box.hidden = z < 3; if (z < 3) return;
   const used = [], pins = tips.filter(t => t.ll && !t.pin.classList.contains("inclu")).map(t => ({x: M.tx + WX(t.ll[0]) * s - 24, y: M.ty + WY(t.ll[1]) * s - 56, w: 48, h: 58}));
+  /* keep city names out from under the map's own boxes */
+  const mr = $("map").getBoundingClientRect(), huds = [...document.querySelectorAll("#tr-map .tr-mhud, #tr-map .tr-zoom, #tr-tray")].filter(e => !e.hidden).map(e => { const b = e.getBoundingClientRect(); return {x: b.left - mr.left - 4, y: b.top - mr.top - 4, w: b.width + 8, h: b.height + 8}; }).filter(b => b.w > 8);
+  pins.push(...huds);
   const hit = r => used.concat(pins).some(u => r.x < u.x + u.w && u.x < r.x + r.w && r.y < u.y + u.h && u.y < r.y + r.h);
   let n = 0;
   for (const c of DET.cities) {
@@ -243,7 +246,7 @@ function placePins(s) {
   }
   pts.forEach(p => p.t.pin.classList.remove("inclu", "lab"));
   /* zoomed in: name each pin whose label has room */
-  if (s >= 3) { const boxes = []; for (const p of act) { const w = Math.min(200, p.t.title.length * 7.4 + 18), r = {x: p.x - w / 2, y: p.y - 82, w, h: 26}; if (boxes.some(u => r.x < u.x + u.w && u.x < r.x + r.w && r.y < u.y + u.h && u.y < r.y + r.h)) continue; boxes.push(r); p.t.pin.classList.add("lab"); } }
+  if (s >= 3) { const boxes = act.map(p => ({x: p.x - 24, y: p.y - 56, w: 48, h: 58, p})); for (const p of act) { const w = Math.min(200, p.t.title.length * 7.4 + 18), r = {x: p.x - w / 2, y: p.y - 82, w, h: 26}; if (boxes.some(u => u.p !== p && r.x < u.x + u.w && u.x < r.x + r.w && r.y < u.y + u.h && u.y < r.y + r.h)) continue; boxes.push(r); p.t.pin.classList.add("lab"); } }
   let ci = 0;
   for (const g of groups) {
     if (g.length === 1) { const p = g[0]; p.t.pin.style.transform = `translate(${(p.x - 22).toFixed(1)}px,${(p.y - 54).toFixed(1)}px)`; continue; }
