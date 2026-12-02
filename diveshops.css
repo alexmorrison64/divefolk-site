@@ -1,0 +1,28 @@
+/* Dive shop finder (dive-shops.html) */
+.ds-filters { gap: 18px; }
+.ds-row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; }
+.ds-field { display: grid; gap: 4px; font-weight: 700; font-size: 0.95rem; }
+.ds-field select { min-height: 44px; min-width: 12rem; font-size: 1.05rem; }
+.ds-loc { min-height: 44px; }
+.ds-set { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; min-width: 0; }
+.ds-set legend { font-weight: 700; font-size: 0.95rem; padding: 0; margin-bottom: 8px; }
+.ds-strict { display: flex; gap: 10px; align-items: center; font-size: 1rem; }
+.ds-count { font-family: var(--display); font-weight: 700; font-size: var(--step-1); }
+.ds-key { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.ds-k { display: inline-flex; gap: 6px; align-items: center; }
+.ds-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 18px; }
+.ds-shop { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.ds-meta { color: var(--ink-soft); font-size: 1rem; }
+.ds-dist { font-weight: 700; color: var(--ink); }
+.ds-svc { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 1rem; }
+.ds-svc li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start; }
+.mk { display: inline-block; width: 16px; height: 16px; border-radius: 50%; margin-top: 0.3em; flex: none; }
+.yes .mk { background: var(--kelp); }
+.check .mk { border: 3px solid var(--sand-ink); background: var(--sand); }
+.no .mk { border: 2px dashed var(--ink-soft); }
+.no { color: var(--ink-soft); }
+.ds-more { font-size: 1rem; }
+.ds-flag { font-size: 0.95rem; background: var(--sand); color: var(--sand-ink); border-radius: 8px; padding: 8px 12px; }
+.ds-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; align-items: baseline; border-top: 1px solid var(--line); padding-top: 10px; font-size: 0.95rem; color: var(--ink-soft); }
+.ds-foot a { font-weight: 700; }
+.ds-empty { text-align: center; }
