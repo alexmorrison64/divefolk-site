@@ -125,8 +125,17 @@ const WX = lon => (lon + 180) / 360 * 2000, WY = lat => (84 - lat) * 2000 / 360,
 const NS = "http://www.w3.org/2000/svg";
 const M = {b: 1, k: 1, tx: 0, ty: 0, W: 0, H: 0, ready: false, dragged: false};
 const KMAX = () => 26 / M.b, kFill = () => Math.max(1, M.H / (789 * M.b));
+/* the land outline (tipreef-world.js, 265 KB) loads the first time someone opens the World map, not with the page */
+let worldAsked = false;
+function loadWorld() {
+  if (worldAsked || window.DF_WORLD) return; worldAsked = true;
+  const sc = document.createElement("script"); sc.src = "tipreef-world.js"; sc.async = true;
+  sc.onload = () => { if (window.DF_WORLD) $("land").setAttribute("d", window.DF_WORLD); };
+  sc.onerror = () => { worldAsked = false; };
+  document.head.appendChild(sc);
+}
 function drawMap() {
-  $("land").setAttribute("d", window.DF_WORLD || "");
+  if (window.DF_WORLD) $("land").setAttribute("d", window.DF_WORLD);
   let g = "";
   for (let lo = -150; lo <= 150; lo += 30) g += `<path d="M${WX(lo)} 0V789" vector-effect="non-scaling-stroke"/>`;
   for (let la = 60; la >= -30; la -= 30) g += `<path d="M0 ${WY(la)}H2000" vector-effect="non-scaling-stroke"/>`;
@@ -352,7 +361,7 @@ $("mtog").onclick = () => { const open = $("mmore").hidden; $("mmore").hidden = 
 function setView(v) {
   view = v; $("vreef").setAttribute("aria-pressed", v === "reef"); $("vmap").setAttribute("aria-pressed", v === "map");
   scene.hidden = v !== "reef"; mapEl.hidden = v !== "map";
-  if (v === "map") { mapSize(); render(); } else layout();
+  if (v === "map") { loadWorld(); mapSize(); render(); } else layout();
   if (sel) open(sel);
 }
 $("vreef").onclick = () => setView("reef"); $("vmap").onclick = () => setView("map");

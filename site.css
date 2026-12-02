@@ -536,3 +536,16 @@ a.join:hover { filter: brightness(1.08); }
 @media (max-width: 520px) { .fcols { grid-template-columns: 1fr 1fr; } }
 .newstart { margin: 4px 0 0; padding: 12px 16px; border-radius: 12px; background: var(--band); display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
 .newstart a { font-weight: 700; }
+
+/* Beginner "Start here" path (startpath.py): step strip under the header, next-step card at the bottom */
+.startpath .wrap { padding-block: 0 12px; }
+.startpath details { background: var(--band); border: 1px solid var(--line); border-radius: 12px; padding: 10px 16px; }
+.startpath summary { cursor: pointer; font-weight: 700; list-style-position: inside; }
+.startpath .sp-tag { display: inline-block; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); margin-right: 6px; font-weight: 700; }
+.startpath ol { list-style: none; margin: 10px 0 2px; padding: 0; display: grid; gap: 6px; }
+.startpath li a { display: block; padding: 6px 8px; border-radius: 8px; text-decoration: none; }
+.startpath li a:hover { background: var(--surface); }
+.startpath li[aria-current="step"] a { background: var(--surface); font-weight: 700; }
+.startnext .sp-next { display: block; text-decoration: none; border-left: 4px solid var(--ocean); color: var(--ink); }
+.startnext .sp-next h2 { margin: 4px 0; }
+.startnext .sp-prev { margin: 12px 0 0; }
