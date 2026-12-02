@@ -151,8 +151,8 @@ p { margin: 0; max-width: 65ch; }
 
 @media (max-width: 860px) {
   .hero .wrap, .split { grid-template-columns: 1fr; }
-  .hero-art .turtle { width: min(46%, 240px); right: 0; }
-  .hero-art .logentry { margin-top: 120px; }
+  /* on phones the sample logbook card and turtle pushed the section cards far down; the Logbook band below covers it */
+  .hero .hero-art { display: none; }
   .offer, .steps { grid-template-columns: 1fr; }
   .page-head .wrap { grid-template-columns: 1fr; }
   .page-head img { width: 130px; }
@@ -427,7 +427,7 @@ h2[id], .card[id] { scroll-margin-top: 16px; }
 .tc-bar.more { border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: 0; }
 .tc-bar.sold { opacity: 0.55; text-decoration: line-through; }
 .tc-none { padding: 24px; text-align: center; }
-.tc-month { margin-top: 24px; }
+.tc-month { margin-top: 24px; content-visibility: auto; contain-intrinsic-size: auto 1400px; }
 .tc-mhead { padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
 .tc-trip { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
 .tc-trip p { margin: 0; }
