@@ -568,3 +568,11 @@ a.join:hover { filter: brightness(1.08); }
   .ndl-scale li { grid-template-columns: 22px 1fr; }
   .ndl-scale li span:last-child { grid-column: 2; }
 }
+
+/* Navy header, footer and home banner in light mode (Alex, Dec 12, 2026). Dark mode keeps its own colors. */
+@media not all and (prefers-color-scheme: dark) {
+  :root:not([data-theme="dark"]) .site-head{--surface:#072340;--ink:#FFFFFF;--ink-soft:#C3D3E3;--line:#1A4473;--paper:#0E3157;--band:#163F6B;background:#072340;border-bottom-color:#072340;color:#fff}
+  :root:not([data-theme="dark"]) .site-head .dd-panel,:root:not([data-theme="dark"]) .site-head .hs-list{--surface:#FFFFFF;--ink:#0F2A44;--ink-soft:#4A6178;--line:#D3E1E9;--paper:#F5F9FA;--band:#E8F1F6;--ocean:#1667BF;color:#0F2A44}
+  :root:not([data-theme="dark"]) .site-foot{--surface:#072340;--ink:#FFFFFF;--ink-soft:#C3D3E3;--line:#1A4473;--paper:#0E3157;--ocean:#8EC3FF;background:#072340;border-top-color:#072340;color:#C3D3E3}
+  :root:not([data-theme="dark"]) .hero{--ink:#FFFFFF;--ink-soft:#C3D3E3;--lagoon:#7FD6DF;--ocean:#5CA9F3;--ocean-ink:#06192B;--line:#1A4473;--surface:#0E3157;--paper:#0E3157;--band:#0E3157;background:#072340;color:#fff}
+}
