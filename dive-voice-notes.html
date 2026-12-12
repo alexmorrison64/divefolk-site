@@ -73,8 +73,9 @@
 <section class="band" style="padding-top:0" data-no-onpage><div class="wrap tool stack" style="gap:20px">
   <div class="card" id="vn-start">
     <h2>Start a dive</h2>
-    <p>Do this once you're out of the water with your gear secured, on the boat or at the car. Twelve short questions; skip any you like.</p>
+    <p>Do this once you're out of the water with your gear secured, on the boat or at the car. Ten short questions about what your dive computer can't record; skip any you like.</p>
     <label class="vn-check"><input type="checkbox" id="vn-speak"> Read each question out loud</label>
+    <label class="vn-check"><input type="checkbox" id="vn-extra"> Also ask for time in, depth, temperature and air. Leave this off if your dive computer downloads your dives.</label>
     <div class="vn-row"><button class="btn vn-big" type="button" id="vn-go">Start</button><button class="btn ghost" type="button" id="vn-resume" hidden>Finish the dive you started</button></div>
   </div>
 
@@ -136,7 +137,7 @@
     <p class="small muted">The idea came from Carlos, Alex's dive buddy and oldest friend. Something not working on your phone? Email <a href="mailto:hello@divefolk.com?subject=Dive%20voice%20notes">hello@divefolk.com</a> with your phone and browser.</p>
   </div>
 </div></section>
-<script type="application/json" id="vn-data">{"q": [{"k": "dive", "q": "Which dive was this?", "h": "Dive number, date and dive site. \"Dive 3, Tuesday, Palancar Gardens.\"", "l": "Which dive"}, {"k": "timein", "q": "What time did you go in?", "h": "\"About 10:15.\"", "l": "Time in"}, {"k": "depth", "q": "What was your max depth?", "h": "\"62 feet.\" Your computer has it, but say it anyway.", "l": "Max depth"}, {"k": "time", "q": "How long was the dive?", "h": "Bottom time in minutes. \"48 minutes.\"", "l": "Bottom time"}, {"k": "temp", "q": "What was the water temperature?", "h": "At depth, if your computer shows it. \"81 degrees.\"", "l": "Water temperature"}, {"k": "vis", "q": "How was the visibility?", "h": "A rough guess is fine. \"About 80 feet.\"", "l": "Visibility"}, {"k": "cond", "q": "What were the conditions?", "h": "Current, surge, waves, the entry and exit, boat or shore.", "l": "Conditions"}, {"k": "buddy", "q": "Who did you dive with?", "h": "Your buddy, and the guide or boat.", "l": "Buddy and guide"}, {"k": "air", "q": "How was your air?", "h": "Start and end pressure, and your tank. \"3,000 to 900, aluminum 80.\"", "l": "Air"}, {"k": "saw", "q": "What did you see?", "h": "The creatures, the swim-through, the thing you want to remember.", "l": "What I saw"}, {"k": "gear", "q": "How did your gear do?", "h": "Weight, wetsuit, and anything that leaked, slipped or broke.", "l": "Gear"}, {"k": "other", "q": "Anything else to remember?", "h": "What you'd do differently, a skill to practice, a question for the shop.", "l": "Anything else"}], "prompt": "Here are the voice notes I recorded after each dive on my trip to {{place|Destination|Cozumel, Mexico}}, from {{dates|Trip dates|December 6 to 10, 2026}}. They are transcripts, so expect some misheard words.\n\n{{notes|Paste all your transcripts, in dive order|Dive 1, Sunday, Palancar Gardens. In at 9:40. Max 62 feet, 48 minutes...}}\n\nMake one row per dive, in date and time order, numbered from {{first|First dive number on this trip|37}}. Start with a header row using exactly these column names, in this order:\nDive #, Date, Time in, Time out, Bottom time (min), Max depth (ft), Dive site, Location, Country, Buddy, Water temp at depth (°F), Visibility (ft), Start pressure (psi), End pressure (psi), Weight (lb), Exposure suit, Notes\n\nWrite dates as YYYY-MM-DD and times like 10:05 AM. Use only what my notes say. If something is missing or unclear, leave that cell blank; don't guess. If I gave meters, Celsius or bar, convert to feet, Fahrenheit and psi. Put conditions, what I saw and any gear problems in Notes, in short sentences close to my own words. List anything you weren't sure about, including notes that might be about the same dive, under \"Please check\" with the dive number.\n\nThen, under the table, write a short entry for each dive that I can copy into a paper logbook."}</script>
+<script type="application/json" id="vn-data">{"q": [{"k": "dive", "q": "Which dive was this?", "h": "Dive number, date and dive site. \"Dive 3, Tuesday, Palancar Gardens.\"", "l": "Which dive", "x": false}, {"k": "vis", "q": "How was the visibility?", "h": "A rough guess is fine. \"About 80 feet.\"", "l": "Visibility", "x": false}, {"k": "surface", "q": "What were the surface conditions?", "h": "Waves, wind, current at the surface, the entry and exit, boat or shore.", "l": "Surface conditions", "x": false}, {"k": "descent", "q": "How did the descent go?", "h": "Equalizing, the down line, current, anything that slowed you down.", "l": "Descent", "x": false}, {"k": "did", "q": "What did you do on the dive?", "h": "The route, a wreck or swim-through, a skill you practiced.", "l": "What I did", "x": false}, {"k": "saw", "q": "What did you see?", "h": "The creatures and the moment you want to remember.", "l": "What I saw", "x": false}, {"k": "ascent", "q": "How did the ascent and safety stop go?", "h": "Your speed, holding the stop, current, the climb back on the boat.", "l": "Ascent and safety stop", "x": false}, {"k": "buddy", "q": "Who was your buddy?", "h": "\"Carlos.\"", "l": "Buddy", "x": false}, {"k": "crew", "q": "Dive guide and boat? (optional)", "h": "The dive master's name and the boat name, if you want them in your log.", "l": "Dive guide and boat", "x": false}, {"k": "other", "q": "Anything else important?", "h": "Your weight, gear that leaked, slipped or broke, what you'd do differently.", "l": "Anything else", "x": false}, {"k": "timein", "q": "What time did you go in?", "h": "Only if your dive computer doesn't download it. \"About 10:15.\"", "l": "Time in", "x": true}, {"k": "depth", "q": "What was your max depth?", "h": "Only if your dive computer doesn't download it. \"62 feet.\"", "l": "Max depth", "x": true}, {"k": "time", "q": "How long was the dive?", "h": "Only if your dive computer doesn't download it. \"48 minutes.\"", "l": "Bottom time", "x": true}, {"k": "temp", "q": "What was the water temperature?", "h": "Only if your dive computer doesn't download it. \"81 degrees.\"", "l": "Water temperature", "x": true}, {"k": "air", "q": "What were your starting and ending pressures?", "h": "Only if your dive computer doesn't download it. \"3,000 to 900.\"", "l": "Start and end pressure", "x": true}], "prompt": "Here are the voice notes I recorded after each dive on my trip to {{place|Destination|Cozumel, Mexico}}, from {{dates|Trip dates|December 6 to 10, 2026}}. They are transcripts, so expect some misheard words.\n\n{{notes|Paste all your transcripts, in dive order|Dive 1, Sunday, Palancar Gardens. About 80 feet of visibility, calm on top...}}\n\nMake one row per dive, in date and time order, numbered from {{first|First dive number on this trip|37}}. Start with a header row using exactly these column names, in this order:\nDive #, Date, Time in, Time out, Bottom time (min), Max depth (ft), Dive site, Location, Country, Buddy, Water temp at depth (°F), Visibility (ft), Start pressure (psi), End pressure (psi), Weight (lb), Exposure suit, Notes\n\nWrite dates as YYYY-MM-DD and times like 10:05 AM. Use only what my notes say. If something is missing or unclear, leave that cell blank; don't guess. My dive computer has most times, depths, temperatures and pressures, so leave those cells blank unless my notes give them. If I gave meters, Celsius or bar, convert to feet, Fahrenheit and psi. Put the dive guide and boat in Notes, along with surface conditions, how the descent and ascent went, what I did and saw, and any gear problems, in short sentences close to my own words. List anything you weren't sure about, including notes that might be about the same dive, under \"Please check\" with the dive number.\n\nThen, under the table, write a short entry for each dive that I can copy into a paper logbook."}</script>
 
 
 <section class="updates" aria-labelledby="upd-h"><div class="wrap">
@@ -164,7 +165,10 @@
 <script>
 (function () {
   const D = JSON.parse(document.getElementById('vn-data').textContent);
-  const Q = D.q, KEY = 'divefolk-voice-notes-v1';
+  const ALL = D.q, KEY = 'divefolk-voice-notes-v1';
+  let Q = ALL.filter(q => !q.x);
+  const extraOn = () => $('vn-extra').checked;
+  const setQ = () => { Q = ALL.filter(q => !q.x || extraOn()); };
   const $ = id => document.getElementById(id);
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
@@ -180,6 +184,8 @@
   try { $('vn-speak').checked = localStorage.getItem(KEY + '-speak') === '1'; } catch (e) {}
   if (!canSpeak) $('vn-speak').closest('label').hidden = true;
   $('vn-speak').addEventListener('change', () => { try { localStorage.setItem(KEY + '-speak', $('vn-speak').checked ? '1' : '0'); } catch (e) {} });
+  try { $('vn-extra').checked = localStorage.getItem(KEY + '-extra') === '1'; } catch (e) {}
+  $('vn-extra').addEventListener('change', () => { try { localStorage.setItem(KEY + '-extra', extraOn() ? '1' : '0'); } catch (e) {} });
 
   $('vn-cando').textContent = SR
     ? 'Speech to text is available in this browser. Tap the microphone and talk.'
@@ -296,7 +302,7 @@
     else talk(q.q);
   }
   function begin(d) {
-    dive = d; show('vn-start', false); show('vn-check', false); show('vn-ask', true);
+    dive = d; setQ(); show('vn-start', false); show('vn-check', false); show('vn-ask', true);
     keepAwake(true);
     // The first tap on Start also starts listening, so it's one tap per question from here.
     voiceMode = !!SR;
@@ -330,7 +336,8 @@
     stopTalking(); keepAwake(false);
     show('vn-ask', false); show('vn-check', true);
     $('vn-review').innerHTML = '';
-    Q.forEach(q => {
+    setQ();
+    ALL.filter(q => !q.x || extraOn() || dive.answers[q.k]).forEach(q => {
       const l = document.createElement('label');
       l.textContent = q.l;
       const t = document.createElement('textarea'); t.dataset.k = q.k; t.value = dive.answers[q.k] || '';
@@ -372,7 +379,7 @@
   }
   function asText() {
     return store.dives.map((d, n) => [`Dive note ${n + 1} (recorded ${fmtDate(d.created)})`]
-      .concat(Q.filter(q => d.answers[q.k]).map(q => `${q.l}: ${d.answers[q.k]}`)).join('\n')).join('\n\n');
+      .concat(ALL.filter(q => d.answers[q.k]).map(q => `${q.l}: ${d.answers[q.k]}`)).join('\n')).join('\n\n');
   }
   async function copy(text, okMsg) {
     try { await navigator.clipboard.writeText(text); $('vn-expmsg').textContent = okMsg; }
