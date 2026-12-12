@@ -82,6 +82,7 @@
     <h2>Start a dive</h2>
     <p>Do this once you're out of the water with your gear secured, on the boat or at the car. Ten short questions about what your dive computer can't record; skip any you like.</p>
     <label class="vn-check"><input type="checkbox" id="vn-speak"> Read each question out loud</label>
+    <p id="vn-langrow" hidden><label class="small" for="vn-lang">Language you'll talk in</label><br><select id="vn-lang"></select></p>
     <label class="vn-check"><input type="checkbox" id="vn-extra"> Also ask for time in, depth, temperature and air. Leave this off if your dive computer downloads your dives.</label>
     <div class="vn-row"><button class="btn vn-big" type="button" id="vn-go">Start</button><button class="btn ghost" type="button" id="vn-resume" hidden>Finish the dive you started</button></div>
   </div>
@@ -123,7 +124,8 @@
 
   <div class="card" id="vn-saved">
     <h2>Your saved dives</h2>
-    <p class="muted" id="vn-none">No dives saved on this device yet.</p>
+    <p class="muted" id="vn-none">Loading your saved dives...</p>
+    <noscript><p><b>This tool needs JavaScript.</b> Turn JavaScript on for divefolk.com to see your saved dives and record new ones.</p></noscript>
     <ul class="vn-list" id="vn-list"></ul>
     <div id="vn-export" hidden class="stack" style="gap:12px">
       <h3>At the end of your trip</h3>
@@ -144,6 +146,7 @@
       <li><b>Who hears you:</b> DiveFolk never receives your voice or your notes. Your browser does the speech to text, and Chrome and Safari may send the sound to Google's or Apple's speech service to do it. If you'd rather not, type your answers.</li>
       <li><b>No signal on the boat?</b> Speech to text often needs an internet connection. If it stops working offshore, type short notes, or record a voice memo and fill this in later.</li>
       <li><b>Names it gets wrong:</b> speech to text doesn't know most dive site, boat or guide names. When it hears something close to a well-known site, like "Helen our gardens" for Palancar Gardens, tap the name under "Did you mean". Add your own names once under "Add a name it keeps getting wrong", and it will offer them on later dives.</li>
+      <li><b>Phone set to another language?</b> Speech to text listens in one language at a time. The questions are in English, so if your phone is set to, say, Portuguese, the Start card lets you choose whether you'll answer in English or in your phone's language.</li>
       <li><b>Microphone stopped answering?</b> Tap "Microphone stuck? Reset it", then tap to answer again. Your words so far stay in the box.</li>
       <li><b>On iPhone, use Safari.</b> If the microphone won't start, check that Safari is allowed to use the microphone for divefolk.com. Turning on Siri or dictation in Settings may also be needed.</li>
       <li><b>Keep it dry.</b> Dry your hands and keep the phone in a case or dry bag on the boat. Your buddy, your gear and the crew come first.</li>
@@ -152,7 +155,7 @@
     <p class="small muted">The idea came from Carlos, Alex's dive buddy and oldest friend. Something not working on your phone? Email <a href="mailto:hello@divefolk.com?subject=Dive%20voice%20notes">hello@divefolk.com</a> with your phone and browser.</p>
   </div>
 </div></section>
-<script type="application/json" id="vn-data">{"q": [{"k": "dive", "q": "Which dive was this?", "h": "Dive number, date and dive site. \"Dive 3, Tuesday, Palancar Gardens.\"", "l": "Which dive", "x": false}, {"k": "vis", "q": "How was the visibility?", "h": "A rough guess is fine. \"About 80 feet.\"", "l": "Visibility", "x": false}, {"k": "surface", "q": "What were the surface conditions?", "h": "Waves, wind, current at the surface, the entry and exit, boat or shore.", "l": "Surface conditions", "x": false}, {"k": "descent", "q": "How did the descent go?", "h": "Equalizing, the down line, current, anything that slowed you down.", "l": "Descent", "x": false}, {"k": "did", "q": "What did you do on the dive?", "h": "The route, a wreck or swim-through, a skill you practiced.", "l": "What I did", "x": false}, {"k": "saw", "q": "What did you see?", "h": "The creatures and the moment you want to remember.", "l": "What I saw", "x": false}, {"k": "ascent", "q": "How did the ascent and safety stop go?", "h": "Your speed, holding the stop, current, the climb back on the boat.", "l": "Ascent and safety stop", "x": false}, {"k": "buddy", "q": "Who was your buddy?", "h": "\"Carlos.\"", "l": "Buddy", "x": false}, {"k": "crew", "q": "Dive guide and boat? (optional)", "h": "The dive master's name and the boat name, if you want them in your log.", "l": "Dive guide and boat", "x": false}, {"k": "other", "q": "Anything else important?", "h": "Your weight, gear that leaked, slipped or broke, what you'd do differently.", "l": "Anything else", "x": false}, {"k": "timein", "q": "What time did you go in?", "h": "Only if your dive computer doesn't download it. \"About 10:15.\"", "l": "Time in", "x": true}, {"k": "depth", "q": "What was your max depth?", "h": "Only if your dive computer doesn't download it. \"62 feet.\"", "l": "Max depth", "x": true}, {"k": "time", "q": "How long was the dive?", "h": "Only if your dive computer doesn't download it. \"48 minutes.\"", "l": "Bottom time", "x": true}, {"k": "temp", "q": "What was the water temperature?", "h": "Only if your dive computer doesn't download it. \"81 degrees.\"", "l": "Water temperature", "x": true}, {"k": "air", "q": "What were your starting and ending pressures?", "h": "Only if your dive computer doesn't download it. \"3,000 to 900.\"", "l": "Start and end pressure", "x": true}], "prompt": "Here are the voice notes I recorded after each dive on my trip to {{place|Destination|Cozumel, Mexico}}, from {{dates|Trip dates|December 6 to 10, 2026}}. They are transcripts, so expect some misheard words.\n\n{{notes|Paste all your transcripts, in dive order|Dive 1, Sunday, Palancar Gardens. About 80 feet of visibility, calm on top...}}\n\nMake one row per dive, in date and time order, numbered from {{first|First dive number on this trip|37}}. Start with a header row using exactly these column names, in this order:\nDive #, Date, Time in, Time out, Bottom time (min), Max depth (ft), Dive site, Location, Country, Buddy, Water temp at depth (°F), Visibility (ft), Start pressure (psi), End pressure (psi), Weight (lb), Exposure suit, Notes\n\nWrite dates as YYYY-MM-DD and times like 10:05 AM. Use only what my notes say. If something is missing or unclear, leave that cell blank; don't guess. My dive computer has most times, depths, temperatures and pressures, so leave those cells blank unless my notes give them. If I gave meters, Celsius or bar, convert to feet, Fahrenheit and psi. Put the dive guide and boat in Notes, along with surface conditions, how the descent and ascent went, what I did and saw, and any gear problems, in short sentences close to my own words. List anything you weren't sure about, including notes that might be about the same dive, under \"Please check\" with the dive number.\n\nThen, under the table, write a short entry for each dive that I can copy into a paper logbook.", "sites": ["Palancar Gardens", "Palancar Caves", "Palancar Horseshoe", "Palancar Bricks", "Colombia Reef", "Colombia Shallows", "Columbia Deep", "Santa Rosa Wall", "Paso del Cedral", "Tormentos Reef", "Yucab Reef", "Paradise Reef", "Chankanaab Reef", "San Francisco Wall", "Punta Dalila", "Punta Sur", "Barracuda Reef", "C-53 Wreck", "Spiegel Grove", "Molasses Reef", "Christ of the Abyss", "Looe Key", "Vandenberg", "Benwood", "French Reef", "Dos Ojos", "Angelita", "Gran Cenote", "Chac Mool", "Tajma Ha", "Papoose", "Caribsea", "Lake Phoenix", "Lake Hydra", "Lake Allure", "Willow Springs", "Summersville Lake", "Gilboa Quarry", "White Star Quarry", "Gray Quarry", "Mermet Springs", "Lake Wazee", "Lake Ouachita", "Mystery Lake"]}</script>
+<script type="application/json" id="vn-data">{"q": [{"k": "dive", "q": "Which dive was this?", "h": "Dive number, date and dive site. \"Dive 3, Tuesday, Palancar Gardens.\"", "l": "Which dive", "x": false}, {"k": "vis", "q": "How was the visibility?", "h": "A rough guess is fine, in feet or meters. \"About 80 feet.\"", "l": "Visibility", "x": false}, {"k": "surface", "q": "What were the surface conditions?", "h": "Waves, wind, current at the surface, the entry and exit, boat or shore.", "l": "Surface conditions", "x": false}, {"k": "descent", "q": "How did the descent go?", "h": "Equalizing, the down line, current, anything that slowed you down.", "l": "Descent", "x": false}, {"k": "did", "q": "What did you do on the dive?", "h": "The route, a wreck or swim-through, a skill you practiced.", "l": "What I did", "x": false}, {"k": "saw", "q": "What did you see?", "h": "The creatures and the moment you want to remember.", "l": "What I saw", "x": false}, {"k": "ascent", "q": "How did the ascent and safety stop go?", "h": "Your speed, holding the stop, current, the climb back on the boat.", "l": "Ascent and safety stop", "x": false}, {"k": "buddy", "q": "Who was your buddy?", "h": "\"Carlos.\"", "l": "Buddy", "x": false}, {"k": "crew", "q": "Dive guide and boat? (optional)", "h": "The dive master's name and the boat name, if you want them in your log.", "l": "Dive guide and boat", "x": false}, {"k": "other", "q": "Anything else important?", "h": "Your weight, gear that leaked, slipped or broke, what you'd do differently.", "l": "Anything else", "x": false}, {"k": "timein", "q": "What time did you go in?", "h": "Only if your dive computer doesn't download it. \"About 10:15.\"", "l": "Time in", "x": true}, {"k": "depth", "q": "What was your max depth?", "h": "Only if your dive computer doesn't download it. \"62 feet\" or \"19 meters.\"", "l": "Max depth", "x": true}, {"k": "time", "q": "How long was the dive?", "h": "Only if your dive computer doesn't download it. \"48 minutes.\"", "l": "Bottom time", "x": true}, {"k": "temp", "q": "What was the water temperature?", "h": "Only if your dive computer doesn't download it. \"81 Fahrenheit\" or \"27 Celsius.\"", "l": "Water temperature", "x": true}, {"k": "air", "q": "What were your starting and ending pressures?", "h": "Only if your dive computer doesn't download it. \"3,000 to 900 psi\" or \"200 to 60 bar.\"", "l": "Start and end pressure", "x": true}], "prompt": "Here are the voice notes I recorded after each dive on my trip to {{place|Destination|Cozumel, Mexico}}, from {{dates|Trip dates|December 6 to 10, 2026}}. They are transcripts, so expect some misheard words.\n\n{{notes|Paste all your transcripts, in dive order|Dive 1, Sunday, Palancar Gardens. About 80 feet of visibility, calm on top...}}\n\nMake one row per dive, in date and time order, numbered from {{first|First dive number on this trip|37}}. Start with a header row using exactly these column names, in this order:\nDive #, Date, Time in, Time out, Bottom time (min), Max depth (ft), Dive site, Location, Country, Buddy, Water temp at depth (°F), Visibility (ft), Start pressure (psi), End pressure (psi), Weight (lb), Exposure suit, Notes\n\nWrite dates as YYYY-MM-DD and times like 10:05 AM. Use only what my notes say. If something is missing or unclear, leave that cell blank; don't guess. My dive computer has most times, depths, temperatures and pressures, so leave those cells blank unless my notes give them. If I gave meters, Celsius or bar, convert to feet, Fahrenheit and psi. Put the dive guide and boat in Notes, along with surface conditions, how the descent and ascent went, what I did and saw, and any gear problems, in short sentences close to my own words. List anything you weren't sure about, including notes that might be about the same dive, under \"Please check\" with the dive number.\n\nThen, under the table, write a short entry for each dive that I can copy into a paper logbook.", "sites": ["Palancar Gardens", "Palancar Caves", "Palancar Horseshoe", "Palancar Bricks", "Colombia Reef", "Colombia Shallows", "Colombia Deep", "Santa Rosa Wall", "Paso del Cedral", "Tormentos Reef", "Yucab Reef", "Paradise Reef", "Chankanaab Reef", "San Francisco Wall", "Punta Dalila", "Punta Sur", "Barracuda Reef", "C-53 Wreck", "Spiegel Grove", "Molasses Reef", "Christ of the Abyss", "Looe Key", "Vandenberg", "Benwood", "French Reef", "Dos Ojos", "Angelita", "Gran Cenote", "Chac Mool", "Tajma Ha", "Papoose", "Caribsea", "Lake Phoenix", "Lake Hydra", "Lake Allure", "Willow Springs", "Summersville Lake", "Gilboa Quarry", "White Star Quarry", "Gray Quarry", "Mermet Springs", "Lake Wazee", "Lake Ouachita", "Mystery Lake"]}</script>
 
 
 <section class="updates" aria-labelledby="upd-h"><div class="wrap">
@@ -201,6 +204,20 @@
   $('vn-speak').addEventListener('change', () => { try { localStorage.setItem(KEY + '-speak', $('vn-speak').checked ? '1' : '0'); } catch (e) {} });
   try { $('vn-extra').checked = localStorage.getItem(KEY + '-extra') === '1'; } catch (e) {}
   $('vn-extra').addEventListener('change', () => { try { localStorage.setItem(KEY + '-extra', extraOn() ? '1' : '0'); } catch (e) {} });
+  // Speech to text listens in one language. The questions are in English, so on a phone set to another
+  // language, let the diver pick which one they'll answer in.
+  const phoneLang = navigator.language || 'en-US', phoneIsEn = /^en\b/i.test(phoneLang);
+  if (SR && !phoneIsEn) {
+    let nm = phoneLang; try { nm = new Intl.DisplayNames([phoneLang], { type: 'language' }).of(phoneLang) || phoneLang; } catch (e) {}
+    [[phoneLang, nm + " (your phone's language)"], ['en-US', 'English']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; $('vn-lang').appendChild(o); });
+    try { const saved = localStorage.getItem(KEY + '-lang'); if (saved === 'en-US' || saved === phoneLang) $('vn-lang').value = saved; } catch (e) {}
+    $('vn-lang').addEventListener('change', () => { try { localStorage.setItem(KEY + '-lang', $('vn-lang').value); } catch (e) {} });
+    $('vn-langrow').hidden = false;
+  }
+  const speechLang = () => (SR && !phoneIsEn) ? $('vn-lang').value : phoneLang;
+  // Is the microphone already allowed? If the phone may still ask, give the diver time to answer it.
+  let micState = 'unknown';
+  try { navigator.permissions.query({ name: 'microphone' }).then(p => { micState = p.state; p.onchange = () => { micState = p.state; }; }).catch(() => {}); } catch (e) {}
 
   $('vn-cando').textContent = SR
     ? 'Speech to text is available in this browser. Tap the microphone and talk.'
@@ -245,7 +262,7 @@
   async function startListening() {
     if (!SR) { $('vn-answer').focus(); $('vn-status').textContent = 'Type your answer, or tap the microphone on your keyboard.'; return; }
     stopTalking();
-    $('vn-status').textContent = 'Starting the microphone...';
+    $('vn-status').textContent = micState === 'granted' ? 'Starting the microphone...' : 'Starting the microphone... If your phone asks, allow the microphone.';
     await killRec();
     wantListen = true; restarts = 0; committed = $('vn-answer').value.trim();
     openSession(0);
@@ -258,7 +275,7 @@
     const retry = () => { rec = null; active = false; clearTimeout(startTimer); setTimeout(() => { if (wantListen && my === session) openSession(attempt + 1); }, 700); };
     try {
       r = rec = new SR();
-      r.lang = navigator.language || 'en-US';
+      r.lang = speechLang();
       r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
     } catch (e) { fail('Speech to text could not start here. Type your answer instead.'); return; }
     r.onstart = () => { if (my !== session) return; active = true; started = true; lastFail = ''; clearTimeout(startTimer); setMic(true); $('vn-status').textContent = 'Listening. Talk now; tap Next when you\'re done.'; };
@@ -297,7 +314,7 @@
       rec = null; setMic(false);
     };
     // If the browser never says it started, don't leave the button looking alive.
-    startTimer = setTimeout(() => { if (my === session && !active) fail('The microphone didn\'t start. Tap "Microphone stuck? Reset it", then tap to answer again. Or type.'); }, 5000);
+    startTimer = setTimeout(() => { if (my === session && !active) fail('The microphone didn\'t start. Tap "Microphone stuck? Reset it", then tap to answer again. Or type.'); }, micState === 'granted' ? 6000 : 30000);
     try { r.start(); } catch (e) { if (attempt < 4) retry(); else fail('Speech to text could not start. Tap "Microphone stuck? Reset it", or type.'); }
   }
   function fail(msg) { lastFail = msg; wantListen = false; voiceMode = false; killRec(); setMic(false); $('vn-status').textContent = msg; }
@@ -526,6 +543,7 @@
       e.addEventListener('click', () => { dive = JSON.parse(JSON.stringify(d)); show('vn-start', false); show('vn-ask', false); review(); });
       li.append(b, s, e); ul.appendChild(li);
     });
+    $('vn-none').textContent = 'No dives saved on this device yet.';
     show('vn-none', !store.dives.length); show('vn-export', !!store.dives.length);
     show('vn-resume', !!(store.draft && Object.values(store.draft.answers || {}).some(Boolean)));
   }
