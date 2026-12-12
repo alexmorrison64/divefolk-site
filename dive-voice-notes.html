@@ -222,7 +222,7 @@
   // Every tap on the microphone starts a brand-new recognizer, and only after the old one has fully
   // let go of the microphone. Safari on iPhone allows one at a time and can hang if a new one starts
   // too soon. A watchdog and a Reset button cover the cases a browser still gets wrong.
-  let rec = null, active = false, session = 0, wantListen = false, committed = '', lastFinal = '', restarts = 0, voiceMode = false, endWaiter = null, busy = false, startTimer = null;
+  let rec = null, active = false, session = 0, wantListen = false, committed = '', lastFinal = '', restarts = 0, voiceMode = false, endWaiter = null, busy = false, startTimer = null, lastFail = '';
   function setMic(on) {
     const b = $('vn-mic');
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -261,7 +261,7 @@
       r.lang = navigator.language || 'en-US';
       r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
     } catch (e) { fail('Speech to text could not start here. Type your answer instead.'); return; }
-    r.onstart = () => { if (my !== session) return; active = true; started = true; clearTimeout(startTimer); setMic(true); $('vn-status').textContent = 'Listening. Talk now; tap Next when you\'re done.'; };
+    r.onstart = () => { if (my !== session) return; active = true; started = true; lastFail = ''; clearTimeout(startTimer); setMic(true); $('vn-status').textContent = 'Listening. Talk now; tap Next when you\'re done.'; };
     r.onresult = e => {
       if (my !== session) return;
       let fin = '', interim = '';
@@ -300,7 +300,7 @@
     startTimer = setTimeout(() => { if (my === session && !active) fail('The microphone didn\'t start. Tap "Microphone stuck? Reset it", then tap to answer again. Or type.'); }, 5000);
     try { r.start(); } catch (e) { if (attempt < 4) retry(); else fail('Speech to text could not start. Tap "Microphone stuck? Reset it", or type.'); }
   }
-  function fail(msg) { wantListen = false; voiceMode = false; killRec(); setMic(false); $('vn-status').textContent = msg; }
+  function fail(msg) { lastFail = msg; wantListen = false; voiceMode = false; killRec(); setMic(false); $('vn-status').textContent = msg; }
   // Stop listening and wait (briefly) for the last words to arrive.
   function stopListening() {
     wantListen = false;
@@ -462,7 +462,13 @@
     if (busy) return;  // ignore extra taps while the microphone is stopping or starting
     busy = true;
     try {
-      if (wantListen) { voiceMode = false; await stopListening(); saveDraft(); $('vn-status').textContent = 'Paused. Tap the microphone to keep talking.'; }
+      if (wantListen) {
+        const wasOn = active;
+        voiceMode = false; await stopListening(); saveDraft();
+        // Only say "Paused" if it was really listening; otherwise keep any warning about the microphone.
+        $('vn-status').textContent = wasOn ? 'Paused. Tap the microphone to keep talking.'
+          : (lastFail || 'The microphone didn\'t start. Tap to try again, or type your answer.');
+      }
       else { voiceMode = true; await startListening(); }
     } finally { busy = false; }
   });
