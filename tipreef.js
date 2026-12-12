@@ -195,9 +195,13 @@ const LAYERS = [
   ["roads2", 5.5, {fill: "none", stroke: "#d0643a", "stroke-width": "1.2", "stroke-opacity": ".8", "stroke-linecap": "round"}]];
 function loadDetail() {
   if (detAsked) return; detAsked = true;
+  // The detail file is large (about 1.8 MB), so say so while it loads on a slow connection.
+  let note = document.getElementById("tr-loading");
+  if (!note) { note = document.createElement("p"); note.id = "tr-loading"; note.className = "tr-loading small"; note.setAttribute("role", "status"); $("tr-map").appendChild(note); }
+  note.textContent = "Loading coastlines, rivers and roads..."; note.hidden = false;
   const sc = document.createElement("script"); sc.src = "tipreef-detail.js"; sc.async = true;
-  sc.onload = () => { if (window.DF_DETAIL) { DET = window.DF_DETAIL; buildDetail(); render(); } };
-  sc.onerror = () => { detAsked = false; };
+  sc.onload = () => { note.hidden = true; if (window.DF_DETAIL) { DET = window.DF_DETAIL; buildDetail(); render(); } };
+  sc.onerror = () => { detAsked = false; note.textContent = "Map detail couldn't load. Zoom again to try once more."; };
   document.head.appendChild(sc);
 }
 function buildDetail() {

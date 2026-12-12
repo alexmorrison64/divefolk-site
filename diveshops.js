@@ -22,23 +22,46 @@
       var show = c.dist <= st.dist && (!st.ag || c.d.ag.indexOf(st.ag) > -1) && needs.every(function (k) { return ok(c.d, k); });
       c.el.hidden = !show;
       var dl = c.el.querySelector(".ds-dist");
-      dl.textContent = "About " + Math.max(1, Math.round(c.dist)) + " mi · ";
+      dl.textContent = "About " + Math.max(1, Math.round(c.dist)).toLocaleString("en-US") + " mi · ";
       dl.hidden = false;
       list.appendChild(c.el);
       if (show) shown++;
     });
     var within = st.dist > 5000 ? "" : " within " + st.dist + " miles";
-    $("ds-count").textContent = shown + (shown === 1 ? " shop" : " shops") + within + " of " + st.label +
+    $("ds-count").textContent = shown + (shown === 1 ? " shop" : " shops") + (within ? within + " of " : " nearest to ") + st.label +
       (needs.length ? " with " + needs.map(function (k) { return W[k]; }).join(", ") : "") + (st.ag ? " (" + st.ag + ")" : "");
     $("ds-empty").hidden = shown > 0;
     if (!shown) {
       var fit = cards.filter(function (c) { return (!st.ag || c.d.ag.indexOf(st.ag) > -1) && needs.every(function (k) { return ok(c.d, k); }); });
       var d0 = fit.length ? fit[0].dist : 0, near = d0 > 30 ? Math.round(d0 / 5) * 5 : Math.max(1, Math.round(d0));
       $("ds-emptymsg").textContent = fit.length
-        ? "No shops" + within + ". The nearest " + (needs.length || st.ag ? "match" : "shop") + " is about " + near + " miles away" + (near > 100 ? ". DiveFolk lists shops in DC, Maryland and Virginia so far." : ".")
+        ? "No shops" + within + ". The nearest " + (needs.length || st.ag ? "match" : "shop") + " is about " + near.toLocaleString("en-US") + " miles away" + (near > 100 ? ". DiveFolk lists shops in DC, Maryland and Virginia so far." : ".")
         : "No shops match all of that yet. Try turning off a filter.";
       $("ds-widen").hidden = !fit.length;
     }
+    save();
+  }
+  // Keep the choices in the address, so Back from a shop's site returns to the same list.
+  // A location from "Use my location" is never put in the address.
+  function save() {
+    var p = new URLSearchParams();
+    if (st.label !== "you" && $("ds-from").selectedIndex > 0) p.set("near", $("ds-from").value);
+    if (st.dist !== 30) p.set("within", st.dist);
+    var needs = Object.keys(st.need).filter(function (k) { return st.need[k]; });
+    if (needs.length) p.set("has", needs.join(","));
+    if (st.ag) p.set("agency", st.ag);
+    if (st.strict) p.set("strict", "1");
+    var q = p.toString();
+    try { history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash); } catch (e) {}
+  }
+  function restore() {
+    var p = new URLSearchParams(location.search), n = p.get("near");
+    if (n !== null && towns[+n]) { $("ds-from").value = n; st.at = [towns[+n][1], towns[+n][2]]; st.label = towns[+n][0]; }
+    var w = +p.get("within"); if (w && $("ds-dist").querySelector('option[value="' + w + '"]')) { st.dist = w; $("ds-dist").value = String(w); }
+    (p.get("has") || "").split(",").forEach(function (k) { var b = $("ds-needs").querySelector('[data-need="' + k + '"]'); if (b) { st.need[k] = true; b.setAttribute("aria-pressed", "true"); } });
+    var a = p.get("agency"), ab = a && $("ds-ag").querySelector('[data-ag="' + a.replace(/"/g, "") + '"]');
+    if (ab) { st.ag = a; $("ds-ag").querySelectorAll("[data-ag]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === ab)); }); }
+    if (p.get("strict") === "1") { st.strict = true; $("ds-strict").checked = true; }
   }
   $("ds-widen").onclick = function () { st.dist = 9999; $("ds-dist").value = "9999"; render(); };
   form.hidden = false;
@@ -67,5 +90,6 @@
       note.textContent = "We couldn't get your location. Pick the nearest town instead.";
     }, { maximumAge: 600000, timeout: 10000 });
   };
+  restore();
   render();
 })();

@@ -559,6 +559,16 @@
     let lines = String(text || '').replace(/\r/g, '').split('\n').map(l => l.replace(/^ +| +$/g, '')).filter(l => l.trim());
     lines = lines.filter(l => !/^```/.test(l) && !/^\|?\s*:?-{3,}/.test(l));
     if (!lines.length) return { rows: [], unknownHeaders: [] };
+    // AI answers often add a sentence before the table and a "Please check" list after it.
+    // Start at the first line that reads as a header row, and stop when the table ends.
+    const looksHead = l => { const d = l.startsWith('|') ? '|' : (l.includes('\t') ? '\t' : (l.split(';').length > l.split(',').length ? ';' : ',')); return splitCSVLine(l, d).map(headerKey).filter(Boolean).length >= 2; };
+    const hi = lines.findIndex(looksHead);
+    const before = hi > 0 ? hi : 0;
+    if (hi > 0) lines = lines.slice(hi);
+    const md0 = lines[0].startsWith('|'), d0 = md0 ? '|' : (lines[0].includes('\t') ? '\t' : null);
+    let end = lines.findIndex((l, i) => i > 0 && (/^\s*(please check|check these|notes?\b|[-*\u2022]\s|\d+[.)]\s)/i.test(l) || (md0 && !l.startsWith('|')) || (d0 === '\t' && !l.includes('\t'))));
+    const after = end > 0 ? lines.length - end : 0;
+    if (end > 0) lines = lines.slice(0, end);
     const md = lines[0].startsWith('|');
     const delim = md ? '|' : (lines[0].includes('\t') ? '\t' : (lines[0].split(';').length > lines[0].split(',').length ? ';' : ','));
     const split = l => { let c = splitCSVLine(l, delim); if (md) c = c.slice(1, c[c.length - 1] === '' ? -1 : undefined); return c; };
@@ -576,6 +586,7 @@
       kg: headUnit('weightLb', /kg|kilo|peso|lastro|lastre/i) && !headUnit('weightLb', /lb|pound/i),
     };
     const unknownHeaders = head.filter((h, i) => h && !keys[i]);
+    const skippedLines = before + after;
     const rows = lines.slice(1).map(l => {
       const c = split(l), r = {};
       keys.forEach((k, i) => { if (k && c[i] != null && c[i] !== '' && r[k] == null) r[k] = c[i]; });
@@ -612,7 +623,7 @@
       return r;
     }).filter(r => Object.keys(r).some(k => !/Obj|Num|Min$|^issues$/.test(k) && r[k]));
     settleDates(rows);
-    return { rows, unknownHeaders };
+    return { rows, unknownHeaders, skippedLines };
   }
 
   /* Match paper rows to logged computer dives (after joins and clock fixes).
