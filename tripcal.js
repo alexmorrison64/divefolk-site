@@ -11,7 +11,7 @@
   var td = new Date(), NOW = Date.UTC(td.getFullYear(), td.getMonth(), td.getDate());
   var trips = DATA.trips.map(function (t) {
     t.S = Date.parse(t.start + "T00:00:00Z"); t.E = Date.parse(t.end + "T00:00:00Z");
-    t.text = prep(t.name + " " + t.place + " " + (t.country || "") + " " + t.stay + " " + DATA.ops[t.op].name + " " + t.region + " " + t.kind);
+    t.text = prep(t.name + " " + (t.only || "") + " " + t.place + " " + (t.country || "") + " " + t.stay + " " + DATA.ops[t.op].name + " " + t.region + " " + t.kind);
     return t;
   }).filter(function (t) { return t.S >= NOW; });
   var cards = Array.prototype.slice.call(document.querySelectorAll(".tc-trip"));
@@ -149,7 +149,7 @@
         var op = DATA.ops[t.op];
         cells += '<a class="tc-bar tc-tag ' + op.cls + (t.S < ws ? " cont" : "") + (t.E > we ? " more" : "") + (t.sold ? " sold" : "") +
           '" style="grid-column:' + (s + 1) + "/" + (e + 2) + ";grid-row:" + (l + 2) + '" href="' + esc(t.url) + '" rel="noopener" title="' +
-          esc(t.name + ", " + t.place + ", " + op.name + (t.sold ? ", sold out" : "")) + '">' + esc(t.name) +
+          esc((t.only ? t.only + ": " : "") + t.name + ", " + t.place + ", " + op.name + (t.sold ? ", sold out" : "")) + '">' + (t.only ? '<b class="tc-baronly">' + esc(t.only) + ":</b> " : "") + esc(t.name) +
           (t.country && t.name.toLowerCase().indexOf(t.country.toLowerCase()) < 0 ? ", " + esc(t.country) : "") + '<span class="tc-barop"> &middot; ' + esc(op.name) + "</span></a>";
       });
       h += '<div class="tc-week">' + cells + "</div>";

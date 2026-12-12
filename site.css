@@ -434,6 +434,8 @@ h2[id], .card[id], .news-item[id] { scroll-margin-top: 16px; }
 .tc-bar.cont { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: 0; }
 .tc-bar.more { border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: 0; }
 .tc-barop { font-weight: 400; opacity: 0.85; }
+.tc-baronly { font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; }
+.tc-only { display: inline-block; margin: 0 0 4px; padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; background: #6B2FA3; color: #fff; }
 .tc-through a.tc-tag { text-decoration: none; }
 .tc-through a.tc-tag:hover { text-decoration: underline; }
 .tc-bar.sold { opacity: 0.55; text-decoration: line-through; }
