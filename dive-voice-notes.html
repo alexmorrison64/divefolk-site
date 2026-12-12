@@ -33,7 +33,9 @@
 .vn-progress { height: 8px; background: var(--band); border-radius: 99px; overflow: hidden; }
 .vn-progress i { display: block; height: 100%; width: 0; background: var(--ocean); transition: width .25s; }
 .vn-q { font-size: var(--step-2); line-height: 1.2; margin: 0; }
-#vn-answer { min-height: 150px; font-size: 1.1rem; width: 100%; }
+#vn-answer, .vn-review textarea { font: inherit; font-size: 1.1rem; line-height: 1.45; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); width: 100%; resize: vertical; }
+#vn-answer { min-height: 150px; }
+#vn-answer:focus, .vn-review textarea:focus { outline: 3px solid var(--ocean); outline-offset: 1px; }
 .vn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .vn-row .spacer { flex: 1; }
 .vn-status { min-height: 1.4em; margin: 0; }
@@ -42,7 +44,7 @@
 .vn-list li b { flex: 1 1 220px; overflow-wrap: anywhere; }
 .vn-review { display: grid; gap: 14px; }
 .vn-review label { display: grid; gap: 6px; font-weight: 600; }
-.vn-review textarea { min-height: 70px; font-weight: 400; }
+.vn-review textarea { min-height: 70px; font-weight: 400; font-size: 1rem; }
 .vn-small-btn { min-height: 40px; padding: 6px 14px; font-size: 0.95rem; }
 .vn-check { display: flex; gap: 10px; align-items: center; font-weight: 400; }
 .vn-check input { width: 22px; height: 22px; }
@@ -66,21 +68,20 @@
     <h1>Dive voice notes</h1>
     <p class="lede">Out of the water after a dive? Tap Start. DiveFolk asks one log question at a time, you answer out loud, and it writes down what you say. Your notes stay on this phone, ready for your logbook later.</p>
   </div>
-  <img src="img/turtle-swim.png" alt="" width="544" height="404">
-</div></section><nav class="onpage" aria-label="On this page"><div class="wrap"><details><summary>On this page</summary><ul><li><a href="#start-a-dive">Start a dive</a></li><li><a href="#vn-q"></a></li><li><a href="#check-this-dive">Check this dive</a></li><li><a href="#your-saved-dives">Your saved dives</a></li><li><a href="#good-to-know">Good to know</a></li></ul></details></div></nav>
+</div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap tool stack" style="gap:20px">
-  <div class="betanote" role="note" id="vn-support">
-    <p><b>Before you start:</b> speech to text works in Chrome on Android and on computers, Samsung Internet, and Safari on iPhone and Mac. It doesn't work in Firefox. Where it doesn't work, you can type, or tap the microphone on your phone's keyboard. Your notes are saved only in this browser on this device: clearing your browser data or history deletes them, so copy or download them at the end of each trip.</p>
-  </div>
-  <p class="vn-status" id="vn-cando" aria-live="polite"></p>
-
+<section class="band" style="padding-top:0" data-no-onpage><div class="wrap tool stack" style="gap:20px">
   <div class="card" id="vn-start">
-    <h2 id="start-a-dive">Start a dive</h2>
+    <h2>Start a dive</h2>
     <p>Do this once you're out of the water with your gear secured, on the boat or at the car. Twelve short questions; skip any you like.</p>
     <label class="vn-check"><input type="checkbox" id="vn-speak"> Read each question out loud</label>
     <div class="vn-row"><button class="btn vn-big" type="button" id="vn-go">Start</button><button class="btn ghost" type="button" id="vn-resume" hidden>Finish the dive you started</button></div>
   </div>
+
+  <div class="betanote" role="note" id="vn-support">
+    <p><b>Before you start:</b> speech to text works in Chrome on Android and on computers, Samsung Internet, and Safari on iPhone and Mac. It doesn't work in Firefox. Where it doesn't work, you can type, or tap the microphone on your phone's keyboard. Your notes are saved only in this browser on this device: clearing your browser data or history deletes them, so copy or download them at the end of each trip.</p>
+  </div>
+  <p class="vn-status" id="vn-cando" aria-live="polite"></p>
 
   <div class="card" id="vn-ask" hidden>
     <div class="vn-row"><span class="small muted" id="vn-count"></span><span class="spacer"></span><button class="btn ghost vn-small-btn" type="button" id="vn-quit">Save and stop</button></div>
@@ -100,14 +101,14 @@
   </div>
 
   <div class="card" id="vn-check" hidden>
-    <h2 id="check-this-dive">Check this dive</h2>
+    <h2>Check this dive</h2>
     <p>Fix anything it heard wrong, then save.</p>
     <div class="vn-review" id="vn-review"></div>
     <div class="vn-row"><button class="btn vn-big" type="button" id="vn-save">Save this dive</button><button class="btn ghost" type="button" id="vn-again">Back to the questions</button><span class="spacer"></span><button class="btn ghost" type="button" id="vn-discard">Delete this dive</button></div>
   </div>
 
   <div class="card" id="vn-saved">
-    <h2 id="your-saved-dives">Your saved dives</h2>
+    <h2>Your saved dives</h2>
     <p class="muted" id="vn-none">No dives saved on this device yet.</p>
     <ul class="vn-list" id="vn-list"></ul>
     <div id="vn-export" hidden class="stack" style="gap:12px">
@@ -124,7 +125,7 @@
   </div>
 
   <div class="card guide">
-    <h2 id="good-to-know">Good to know</h2>
+    <h2>Good to know</h2>
     <ul class="checks">
       <li><b>Who hears you:</b> DiveFolk never receives your voice or your notes. Your browser does the speech to text, and Chrome and Safari may send the sound to Google's or Apple's speech service to do it. If you'd rather not, type your answers.</li>
       <li><b>No signal on the boat?</b> Speech to text often needs an internet connection. If it stops working offshore, type short notes, or record a voice memo and fill this in later.</li>
@@ -197,7 +198,7 @@
   }
 
   // ---------- speech recognition ----------
-  let rec = null, session = 0, wantListen = false, committed = '', lastFinal = '', restarts = 0, voiceMode = false, endWaiter = null;
+  let rec = null, active = false, session = 0, wantListen = false, committed = '', lastFinal = '', restarts = 0, voiceMode = false, endWaiter = null;
   function setMic(on) {
     const b = $('vn-mic');
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -220,7 +221,7 @@
       rec.lang = navigator.language || 'en-US';
       rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
     } catch (e) { fail('Speech to text could not start here. Type your answer instead.'); return; }
-    rec.onstart = () => { if (my === session) { setMic(true); $('vn-status').textContent = 'Listening. Talk now; tap Next when you\'re done.'; } };
+    rec.onstart = () => { active = true; if (my === session) { setMic(true); $('vn-status').textContent = 'Listening. Talk now; tap Next when you\'re done.'; } };
     rec.onresult = e => {
       if (my !== session) return;
       let fin = '', interim = '';
@@ -244,6 +245,7 @@
       else fail('Speech to text stopped (' + err + '). Tap the microphone to try again, or type.');
     };
     rec.onend = () => {
+      active = false;
       if (my !== session) return;
       committed = $('vn-answer').value.trim(); lastFinal = '';
       if (endWaiter) { const w = endWaiter; endWaiter = null; w(); }
@@ -252,11 +254,11 @@
     };
     try { rec.start(); } catch (e) { fail('Speech to text could not start. Tap the microphone again, or type.'); }
   }
-  function fail(msg) { wantListen = false; voiceMode = false; setMic(false); $('vn-status').textContent = msg; }
+  function fail(msg) { wantListen = false; active = false; try { rec && rec.abort(); } catch (e) {} rec = null; session++; voiceMode = false; setMic(false); $('vn-status').textContent = msg; }
   // Stop listening and wait (briefly) for the last words to arrive.
   function stopListening() {
     wantListen = false;
-    if (!rec) { setMic(false); return Promise.resolve(); }
+    if (!rec || !active) { session++; try { rec && rec.abort(); } catch (e) {} setMic(false); return Promise.resolve(); }
     return new Promise(res => {
       const t = setTimeout(() => { endWaiter = null; session++; setMic(false); res(); }, 900);
       endWaiter = () => { clearTimeout(t); session++; setMic(false); res(); };
