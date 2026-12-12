@@ -48,6 +48,8 @@
 .vn-small-btn { min-height: 40px; padding: 6px 14px; font-size: 0.95rem; }
 .vn-check { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0; font-weight: 400; }
 .vn-check input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+.vn-late { visibility: hidden; animation: vnlate 0s 5s forwards; }
+@keyframes vnlate { to { visibility: visible; } }
 .vn-fix { display: grid; gap: 8px; }
 .vn-fix:empty { display: none; }
 .vn-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -82,7 +84,7 @@
   <div class="card" id="vn-start">
     <h2>Start a dive</h2>
     <p>Do this once you're out of the water with your gear secured, on the boat or at the car. Ten short questions about what your dive computer can't record; skip any you like.</p>
-    <label class="vn-check"><input type="checkbox" id="vn-speak"> Read each question out loud</label>
+    <label class="vn-check"><input type="checkbox" id="vn-speak"> Have your phone read each question to you, so you don't need to look at the screen</label>
     <p id="vn-langrow" hidden><label class="small" for="vn-lang">Language you'll talk in</label><br><select id="vn-lang"></select></p>
     <label class="vn-check"><input type="checkbox" id="vn-extra"> Also ask for time in, depth, temperature and air. Leave this off if your dive computer downloads your dives.</label>
     <div class="vn-row"><button class="btn vn-big" type="button" id="vn-go">Start</button><button class="btn ghost" type="button" id="vn-resume" hidden>Finish the dive you started</button></div>
@@ -126,6 +128,7 @@
   <div class="card" id="vn-saved">
     <h2>Your saved dives</h2>
     <p class="muted" id="vn-none">Loading your saved dives...</p>
+    <p class="vn-late" id="vn-late">Still loading? This tool needs JavaScript, and your browser or a content blocker may be stopping it. Try reloading, or turning off the blocker for divefolk.com. Notes you already saved stay on this device.</p>
     <noscript><p><b>This tool needs JavaScript.</b> Turn JavaScript on for divefolk.com to see your saved dives and record new ones.</p></noscript>
     <ul class="vn-list" id="vn-list"></ul>
     <div id="vn-export" hidden class="stack" style="gap:12px">
@@ -274,7 +277,7 @@
   function openSession(attempt) {
     const my = ++session;
     lastFinal = '';
-    let r, started = false;
+    let r, started = false, heard = false;
     const retry = () => { rec = null; active = false; clearTimeout(startTimer); setTimeout(() => { if (wantListen && my === session) openSession(attempt + 1); }, 700); };
     try {
       r = rec = new SR();
@@ -284,6 +287,7 @@
     r.onstart = () => { if (my !== session) return; active = true; started = true; lastFail = ''; clearTimeout(startTimer); setMic(true); $('vn-status').textContent = 'Listening. Talk now; tap Next when you\'re done.'; };
     r.onresult = e => {
       if (my !== session) return;
+      heard = true;
       let fin = '', interim = '';
       for (let i = 0; i < e.results.length; i++) {
         const t = e.results[i][0].transcript;
@@ -312,6 +316,9 @@
       if (!started && wantListen) { fail('The microphone is busy. Tap "Microphone stuck? Reset it", then tap to answer again. Or type.'); return; }
       committed = $('vn-answer').value.trim(); lastFinal = '';
       if (endWaiter) { const w = endWaiter; endWaiter = null; w(); return; }
+      // Android beeps each time listening restarts, so only restart if the diver was talking;
+      // after a quiet stretch, stop and let them tap when they're ready.
+      if (wantListen && !heard) { wantListen = false; rec = null; setMic(false); saveDraft(); $('vn-status').textContent = 'Stopped listening after a quiet moment. Tap the microphone to keep talking.'; return; }
       if (wantListen && restarts < 30) { restarts++; rec = null; setTimeout(() => { if (wantListen && my === session) openSession(0); }, 300); return; }
       if (wantListen) { wantListen = false; $('vn-status').textContent = 'Stopped listening. Tap the microphone to keep talking.'; }
       rec = null; setMic(false);
@@ -459,12 +466,30 @@
     if (listen && SR) talk(q.q, () => { if (Q[i] === q) startListening(); });
     else talk(q.q);
   }
+  // The phone's back button steps back inside the tool instead of leaving the page.
+  let checkFrom = 'ask';
+  const pushStep = name => { try { history.pushState({ vn: name }, ''); } catch (e) {} };
+  window.addEventListener('popstate', async () => {
+    if (!$('vn-check').hidden && dive) {
+      if (checkFrom === 'list') { dive = null; show('vn-check', false); show('vn-start', true); list(); return; }
+      show('vn-check', false); show('vn-ask', true); voiceMode = false; ask(Q.length - 1, false); return;
+    }
+    if (!$('vn-ask').hidden && dive) {
+      voiceMode = false; await stopListening(); stopTalking(); saveDraft(); keepAwake(false);
+      show('vn-ask', false); show('vn-start', true); list();
+      $('vn-cando').textContent = 'Your answers so far are saved on this phone. Tap "Finish the dive you started" to go on.';
+      $('vn-start').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
   function begin(d) {
+    pushStep('ask');
     dive = d; setQ(); show('vn-start', false); show('vn-check', false); show('vn-ask', true);
     keepAwake(true);
     // The first tap on Start also starts listening, so it's one tap per question from here.
     voiceMode = !!SR;
-    ask(0, voiceMode);
+    // A resumed dive picks up at the first question still unanswered.
+    const first = Q.findIndex(q => !(d.answers || {})[q.k]);
+    ask(first < 0 ? 0 : first, voiceMode);
     $('vn-ask').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   async function go(delta) {
@@ -502,7 +527,8 @@
   $('vn-quit').addEventListener('click', async () => { await stopListening(); saveDraft(); review(); });
 
   // ---------- check and save ----------
-  function review() {
+  function review(from) {
+    checkFrom = from || 'ask'; pushStep('check');
     stopTalking(); keepAwake(false);
     show('vn-ask', false); show('vn-check', true);
     $('vn-review').innerHTML = '';
@@ -518,7 +544,10 @@
     });
     $('vn-check').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
-  $('vn-again').addEventListener('click', () => { show('vn-check', false); show('vn-ask', true); voiceMode = false; ask(0, false); });
+  $('vn-again').addEventListener('click', () => {
+    if (history.state && history.state.vn === 'check' && checkFrom === 'ask') { history.back(); return; }  // same as the phone's back button
+    show('vn-check', false); show('vn-ask', true); voiceMode = false; ask(0, false);
+  });
   $('vn-save').addEventListener('click', () => {
     const k = store.dives.findIndex(d => d.id === dive.id);
     dive.saved = Date.now(); learnNames(dive);
@@ -543,10 +572,10 @@
       const b = document.createElement('b'); b.textContent = title(d);
       const s = document.createElement('span'); s.className = 'small muted'; s.textContent = 'Saved ' + fmtDate(d.created);
       const e = document.createElement('button'); e.type = 'button'; e.className = 'btn ghost vn-small-btn'; e.textContent = 'Open';
-      e.addEventListener('click', () => { dive = JSON.parse(JSON.stringify(d)); show('vn-start', false); show('vn-ask', false); review(); });
+      e.addEventListener('click', () => { dive = JSON.parse(JSON.stringify(d)); show('vn-start', false); show('vn-ask', false); review('list'); });
       li.append(b, s, e); ul.appendChild(li);
     });
-    $('vn-none').textContent = 'No dives saved on this device yet.';
+    $('vn-none').textContent = 'No dives saved on this device yet.'; if ($('vn-late')) $('vn-late').remove();
     show('vn-none', !store.dives.length); show('vn-export', !!store.dives.length);
     show('vn-resume', !!(store.draft && Object.values(store.draft.answers || {}).some(Boolean)));
   }
