@@ -33,7 +33,7 @@
     $("ds-empty").hidden = shown > 0;
     if (!shown) {
       var fit = cards.filter(function (c) { return (!st.ag || c.d.ag.indexOf(st.ag) > -1) && needs.every(function (k) { return ok(c.d, k); }); });
-      var near = fit.length ? Math.max(1, Math.round(fit[0].dist)) : 0;
+      var d0 = fit.length ? fit[0].dist : 0, near = d0 > 30 ? Math.round(d0 / 5) * 5 : Math.max(1, Math.round(d0));
       $("ds-emptymsg").textContent = fit.length
         ? "No shops" + within + ". The nearest " + (needs.length || st.ag ? "match" : "shop") + " is about " + near + " miles away" + (near > 100 ? ". DiveFolk lists shops in DC, Maryland and Virginia so far." : ".")
         : "No shops match all of that yet. Try turning off a filter.";

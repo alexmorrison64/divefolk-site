@@ -233,7 +233,7 @@ input[type=number] { width: 90px; }
 /* join form */
 .form { display: grid; gap: 18px; }
 .form .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.form label { display: grid; gap: 6px; font-weight: 700; min-width: 0; }
+.form label { display: grid; gap: 6px; font-weight: 700; min-width: 0; align-content: start; }
 .form .opt { font-weight: 400; color: var(--ink-soft); }
 .form fieldset { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; margin: 0; }
 .form legend { font-weight: 700; padding: 0 6px; }
