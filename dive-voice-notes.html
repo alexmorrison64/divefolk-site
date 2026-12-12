@@ -48,6 +48,13 @@
 .vn-small-btn { min-height: 40px; padding: 6px 14px; font-size: 0.95rem; }
 .vn-check { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0; font-weight: 400; }
 .vn-check input { width: 22px; height: 22px; flex: none; margin-top: 2px; }
+.vn-fix { display: grid; gap: 8px; }
+.vn-fix:empty { display: none; }
+.vn-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.vn-chip { min-height: 40px; padding: 6px 14px; border-radius: 99px; border: 1.5px solid var(--ocean); background: var(--paper); color: var(--ink); font: inherit; font-size: 0.95rem; cursor: pointer; }
+.vn-chip.mean { background: var(--band); font-weight: 600; }
+.vn-addname { display: flex; flex-wrap: wrap; gap: 8px; }
+.vn-addname input { flex: 1 1 180px; min-height: 40px; font: inherit; padding: 6px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); }
 </style>
 </head>
 <body>
@@ -91,8 +98,14 @@
     <p class="muted" id="vn-hint" style="margin:0"></p>
     <div class="vn-row"><button class="btn vn-big vn-mic" type="button" id="vn-mic" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Tap to answer</span></button></div>
     <p class="vn-status small" id="vn-status" aria-live="polite"></p>
+    <div class="vn-row" id="vn-resetrow" hidden><button class="btn ghost vn-small-btn" type="button" id="vn-reset">Microphone stuck? Reset it</button></div>
     <label for="vn-answer" class="small">Your answer (you can fix it here)</label>
     <textarea id="vn-answer" rows="5"></textarea>
+    <div class="vn-fix" id="vn-fix" aria-live="polite"></div>
+    <details id="vn-names"><summary class="small">Add a name it keeps getting wrong</summary>
+      <p class="small muted" style="margin:6px 0">A dive site, buddy, guide or boat. DiveFolk will offer it when it hears something close. Saved only on this device.</p>
+      <div class="vn-addname"><input id="vn-newname" type="text" autocomplete="off" aria-label="Name to add"><button class="btn ghost vn-small-btn" type="button" id="vn-addname">Add</button></div>
+    </details>
     <div class="vn-row">
       <button class="btn ghost" type="button" id="vn-back">Back</button>
       <button class="btn ghost" type="button" id="vn-skip">Skip</button>
@@ -130,6 +143,8 @@
     <ul class="checks">
       <li><b>Who hears you:</b> DiveFolk never receives your voice or your notes. Your browser does the speech to text, and Chrome and Safari may send the sound to Google's or Apple's speech service to do it. If you'd rather not, type your answers.</li>
       <li><b>No signal on the boat?</b> Speech to text often needs an internet connection. If it stops working offshore, type short notes, or record a voice memo and fill this in later.</li>
+      <li><b>Names it gets wrong:</b> speech to text doesn't know most dive site, boat or guide names. When it hears something close to a well-known site, like "Helen our gardens" for Palancar Gardens, tap the name under "Did you mean". Add your own names once under "Add a name it keeps getting wrong", and it will offer them on later dives.</li>
+      <li><b>Microphone stopped answering?</b> Tap "Microphone stuck? Reset it", then tap to answer again. Your words so far stay in the box.</li>
       <li><b>On iPhone, use Safari.</b> If the microphone won't start, check that Safari is allowed to use the microphone for divefolk.com. Turning on Siri or dictation in Settings may also be needed.</li>
       <li><b>Keep it dry.</b> Dry your hands and keep the phone in a case or dry bag on the boat. Your buddy, your gear and the crew come first.</li>
       <li><b>Not a logbook.</b> These are quick notes to help you fill in your real log later. Copy or download them before you leave the trip, and before you clear your browser.</li>
@@ -137,7 +152,7 @@
     <p class="small muted">The idea came from Carlos, Alex's dive buddy and oldest friend. Something not working on your phone? Email <a href="mailto:hello@divefolk.com?subject=Dive%20voice%20notes">hello@divefolk.com</a> with your phone and browser.</p>
   </div>
 </div></section>
-<script type="application/json" id="vn-data">{"q": [{"k": "dive", "q": "Which dive was this?", "h": "Dive number, date and dive site. \"Dive 3, Tuesday, Palancar Gardens.\"", "l": "Which dive", "x": false}, {"k": "vis", "q": "How was the visibility?", "h": "A rough guess is fine. \"About 80 feet.\"", "l": "Visibility", "x": false}, {"k": "surface", "q": "What were the surface conditions?", "h": "Waves, wind, current at the surface, the entry and exit, boat or shore.", "l": "Surface conditions", "x": false}, {"k": "descent", "q": "How did the descent go?", "h": "Equalizing, the down line, current, anything that slowed you down.", "l": "Descent", "x": false}, {"k": "did", "q": "What did you do on the dive?", "h": "The route, a wreck or swim-through, a skill you practiced.", "l": "What I did", "x": false}, {"k": "saw", "q": "What did you see?", "h": "The creatures and the moment you want to remember.", "l": "What I saw", "x": false}, {"k": "ascent", "q": "How did the ascent and safety stop go?", "h": "Your speed, holding the stop, current, the climb back on the boat.", "l": "Ascent and safety stop", "x": false}, {"k": "buddy", "q": "Who was your buddy?", "h": "\"Carlos.\"", "l": "Buddy", "x": false}, {"k": "crew", "q": "Dive guide and boat? (optional)", "h": "The dive master's name and the boat name, if you want them in your log.", "l": "Dive guide and boat", "x": false}, {"k": "other", "q": "Anything else important?", "h": "Your weight, gear that leaked, slipped or broke, what you'd do differently.", "l": "Anything else", "x": false}, {"k": "timein", "q": "What time did you go in?", "h": "Only if your dive computer doesn't download it. \"About 10:15.\"", "l": "Time in", "x": true}, {"k": "depth", "q": "What was your max depth?", "h": "Only if your dive computer doesn't download it. \"62 feet.\"", "l": "Max depth", "x": true}, {"k": "time", "q": "How long was the dive?", "h": "Only if your dive computer doesn't download it. \"48 minutes.\"", "l": "Bottom time", "x": true}, {"k": "temp", "q": "What was the water temperature?", "h": "Only if your dive computer doesn't download it. \"81 degrees.\"", "l": "Water temperature", "x": true}, {"k": "air", "q": "What were your starting and ending pressures?", "h": "Only if your dive computer doesn't download it. \"3,000 to 900.\"", "l": "Start and end pressure", "x": true}], "prompt": "Here are the voice notes I recorded after each dive on my trip to {{place|Destination|Cozumel, Mexico}}, from {{dates|Trip dates|December 6 to 10, 2026}}. They are transcripts, so expect some misheard words.\n\n{{notes|Paste all your transcripts, in dive order|Dive 1, Sunday, Palancar Gardens. About 80 feet of visibility, calm on top...}}\n\nMake one row per dive, in date and time order, numbered from {{first|First dive number on this trip|37}}. Start with a header row using exactly these column names, in this order:\nDive #, Date, Time in, Time out, Bottom time (min), Max depth (ft), Dive site, Location, Country, Buddy, Water temp at depth (°F), Visibility (ft), Start pressure (psi), End pressure (psi), Weight (lb), Exposure suit, Notes\n\nWrite dates as YYYY-MM-DD and times like 10:05 AM. Use only what my notes say. If something is missing or unclear, leave that cell blank; don't guess. My dive computer has most times, depths, temperatures and pressures, so leave those cells blank unless my notes give them. If I gave meters, Celsius or bar, convert to feet, Fahrenheit and psi. Put the dive guide and boat in Notes, along with surface conditions, how the descent and ascent went, what I did and saw, and any gear problems, in short sentences close to my own words. List anything you weren't sure about, including notes that might be about the same dive, under \"Please check\" with the dive number.\n\nThen, under the table, write a short entry for each dive that I can copy into a paper logbook."}</script>
+<script type="application/json" id="vn-data">{"q": [{"k": "dive", "q": "Which dive was this?", "h": "Dive number, date and dive site. \"Dive 3, Tuesday, Palancar Gardens.\"", "l": "Which dive", "x": false}, {"k": "vis", "q": "How was the visibility?", "h": "A rough guess is fine. \"About 80 feet.\"", "l": "Visibility", "x": false}, {"k": "surface", "q": "What were the surface conditions?", "h": "Waves, wind, current at the surface, the entry and exit, boat or shore.", "l": "Surface conditions", "x": false}, {"k": "descent", "q": "How did the descent go?", "h": "Equalizing, the down line, current, anything that slowed you down.", "l": "Descent", "x": false}, {"k": "did", "q": "What did you do on the dive?", "h": "The route, a wreck or swim-through, a skill you practiced.", "l": "What I did", "x": false}, {"k": "saw", "q": "What did you see?", "h": "The creatures and the moment you want to remember.", "l": "What I saw", "x": false}, {"k": "ascent", "q": "How did the ascent and safety stop go?", "h": "Your speed, holding the stop, current, the climb back on the boat.", "l": "Ascent and safety stop", "x": false}, {"k": "buddy", "q": "Who was your buddy?", "h": "\"Carlos.\"", "l": "Buddy", "x": false}, {"k": "crew", "q": "Dive guide and boat? (optional)", "h": "The dive master's name and the boat name, if you want them in your log.", "l": "Dive guide and boat", "x": false}, {"k": "other", "q": "Anything else important?", "h": "Your weight, gear that leaked, slipped or broke, what you'd do differently.", "l": "Anything else", "x": false}, {"k": "timein", "q": "What time did you go in?", "h": "Only if your dive computer doesn't download it. \"About 10:15.\"", "l": "Time in", "x": true}, {"k": "depth", "q": "What was your max depth?", "h": "Only if your dive computer doesn't download it. \"62 feet.\"", "l": "Max depth", "x": true}, {"k": "time", "q": "How long was the dive?", "h": "Only if your dive computer doesn't download it. \"48 minutes.\"", "l": "Bottom time", "x": true}, {"k": "temp", "q": "What was the water temperature?", "h": "Only if your dive computer doesn't download it. \"81 degrees.\"", "l": "Water temperature", "x": true}, {"k": "air", "q": "What were your starting and ending pressures?", "h": "Only if your dive computer doesn't download it. \"3,000 to 900.\"", "l": "Start and end pressure", "x": true}], "prompt": "Here are the voice notes I recorded after each dive on my trip to {{place|Destination|Cozumel, Mexico}}, from {{dates|Trip dates|December 6 to 10, 2026}}. They are transcripts, so expect some misheard words.\n\n{{notes|Paste all your transcripts, in dive order|Dive 1, Sunday, Palancar Gardens. About 80 feet of visibility, calm on top...}}\n\nMake one row per dive, in date and time order, numbered from {{first|First dive number on this trip|37}}. Start with a header row using exactly these column names, in this order:\nDive #, Date, Time in, Time out, Bottom time (min), Max depth (ft), Dive site, Location, Country, Buddy, Water temp at depth (°F), Visibility (ft), Start pressure (psi), End pressure (psi), Weight (lb), Exposure suit, Notes\n\nWrite dates as YYYY-MM-DD and times like 10:05 AM. Use only what my notes say. If something is missing or unclear, leave that cell blank; don't guess. My dive computer has most times, depths, temperatures and pressures, so leave those cells blank unless my notes give them. If I gave meters, Celsius or bar, convert to feet, Fahrenheit and psi. Put the dive guide and boat in Notes, along with surface conditions, how the descent and ascent went, what I did and saw, and any gear problems, in short sentences close to my own words. List anything you weren't sure about, including notes that might be about the same dive, under \"Please check\" with the dive number.\n\nThen, under the table, write a short entry for each dive that I can copy into a paper logbook.", "sites": ["Palancar Gardens", "Palancar Caves", "Palancar Horseshoe", "Palancar Bricks", "Colombia Reef", "Colombia Shallows", "Columbia Deep", "Santa Rosa Wall", "Paso del Cedral", "Tormentos Reef", "Yucab Reef", "Paradise Reef", "Chankanaab Reef", "San Francisco Wall", "Punta Dalila", "Punta Sur", "Barracuda Reef", "C-53 Wreck", "Spiegel Grove", "Molasses Reef", "Christ of the Abyss", "Looe Key", "Vandenberg", "Benwood", "French Reef", "Dos Ojos", "Angelita", "Gran Cenote", "Chac Mool", "Tajma Ha", "Papoose", "Caribsea", "Lake Phoenix", "Lake Hydra", "Lake Allure", "Willow Springs", "Summersville Lake", "Gilboa Quarry", "White Star Quarry", "Gray Quarry", "Mermet Springs", "Lake Wazee", "Lake Ouachita", "Mystery Lake"]}</script>
 
 
 <section class="updates" aria-labelledby="upd-h"><div class="wrap">
@@ -204,7 +219,10 @@
   }
 
   // ---------- speech recognition ----------
-  let rec = null, active = false, session = 0, wantListen = false, committed = '', lastFinal = '', restarts = 0, voiceMode = false, endWaiter = null;
+  // Every tap on the microphone starts a brand-new recognizer, and only after the old one has fully
+  // let go of the microphone. Safari on iPhone allows one at a time and can hang if a new one starts
+  // too soon. A watchdog and a Reset button cover the cases a browser still gets wrong.
+  let rec = null, active = false, session = 0, wantListen = false, committed = '', lastFinal = '', restarts = 0, voiceMode = false, endWaiter = null, busy = false, startTimer = null;
   function setMic(on) {
     const b = $('vn-mic');
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -213,22 +231,38 @@
     if (on && !dot) b.insertAdjacentHTML('afterbegin', '<i class="vn-dot" aria-hidden="true"></i>');
     if (!on && dot) dot.remove();
   }
-  function startListening() {
+  // Shut the current recognizer down for good and wait (briefly) until it has let go.
+  function killRec() {
+    const r = rec; rec = null; active = false; session++; endWaiter = null; clearTimeout(startTimer);
+    if (!r) return Promise.resolve();
+    r.onstart = r.onresult = r.onerror = null;
+    return new Promise(res => {
+      let done = false; const fin = () => { if (!done) { done = true; res(); } };
+      r.onend = fin; setTimeout(fin, 2000);
+      try { r.abort(); } catch (e) { fin(); }
+    });
+  }
+  async function startListening() {
     if (!SR) { $('vn-answer').focus(); $('vn-status').textContent = 'Type your answer, or tap the microphone on your keyboard.'; return; }
     stopTalking();
+    $('vn-status').textContent = 'Starting the microphone...';
+    await killRec();
     wantListen = true; restarts = 0; committed = $('vn-answer').value.trim();
-    openSession();
+    openSession(0);
   }
-  function openSession() {
+  // attempt counts quick retries: a phone can still be letting go of the last session.
+  function openSession(attempt) {
     const my = ++session;
     lastFinal = '';
+    let r, started = false;
+    const retry = () => { rec = null; active = false; clearTimeout(startTimer); setTimeout(() => { if (wantListen && my === session) openSession(attempt + 1); }, 700); };
     try {
-      rec = new SR();
-      rec.lang = navigator.language || 'en-US';
-      rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+      r = rec = new SR();
+      r.lang = navigator.language || 'en-US';
+      r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
     } catch (e) { fail('Speech to text could not start here. Type your answer instead.'); return; }
-    rec.onstart = () => { active = true; if (my === session) { setMic(true); $('vn-status').textContent = 'Listening. Talk now; tap Next when you\'re done.'; } };
-    rec.onresult = e => {
+    r.onstart = () => { if (my !== session) return; active = true; started = true; clearTimeout(startTimer); setMic(true); $('vn-status').textContent = 'Listening. Talk now; tap Next when you\'re done.'; };
+    r.onresult = e => {
       if (my !== session) return;
       let fin = '', interim = '';
       for (let i = 0; i < e.results.length; i++) {
@@ -239,37 +273,50 @@
       if (lastFinal && !fin.trim().startsWith(lastFinal.trim().slice(0, 20))) { committed = join(committed, lastFinal); }
       lastFinal = fin;
       $('vn-answer').value = join(committed, fin, interim);
+      fixSoon();
     };
-    rec.onerror = e => {
+    r.onerror = e => {
       if (my !== session) return;
       const err = e.error;
-      if (err === 'no-speech' || err === 'aborted') return;
-      wantListen = false;
-      if (err === 'not-allowed' || err === 'service-not-allowed') fail('The microphone or speech to text is blocked for this site. Allow the microphone in your browser settings, or type your answer.');
+      if (err === 'no-speech' || err === 'aborted') return;  // onend follows and starts listening again
+      if (!started && wantListen && attempt < 4 && err === 'audio-capture') return;  // onend retries
+      if (err === 'not-allowed' || err === 'service-not-allowed') fail('The microphone or speech to text is blocked for this site. Allow the microphone in your browser settings, then tap Reset, or type your answer.');
       else if (err === 'network') fail('Speech to text needs an internet connection in this browser. Type your answer, or try again when you have signal.');
-      else if (err === 'audio-capture') fail('No microphone found. Type your answer instead.');
+      else if (err === 'audio-capture') fail('The microphone is busy or missing. Close other apps using it, tap Reset, or type your answer.');
       else fail('Speech to text stopped (' + err + '). Tap the microphone to try again, or type.');
     };
-    rec.onend = () => {
-      active = false;
+    r.onend = () => {
       if (my !== session) return;
+      active = false; clearTimeout(startTimer);
+      if (!started && wantListen && attempt < 4) { retry(); return; }
+      if (!started && wantListen) { fail('The microphone is busy. Tap "Microphone stuck? Reset it", then tap to answer again. Or type.'); return; }
       committed = $('vn-answer').value.trim(); lastFinal = '';
-      if (endWaiter) { const w = endWaiter; endWaiter = null; w(); }
-      if (wantListen && restarts < 30) { restarts++; setTimeout(() => { if (wantListen && my === session) openSession(); }, 250); return; }
-      setMic(false);
+      if (endWaiter) { const w = endWaiter; endWaiter = null; w(); return; }
+      if (wantListen && restarts < 30) { restarts++; rec = null; setTimeout(() => { if (wantListen && my === session) openSession(0); }, 300); return; }
+      if (wantListen) { wantListen = false; $('vn-status').textContent = 'Stopped listening. Tap the microphone to keep talking.'; }
+      rec = null; setMic(false);
     };
-    try { rec.start(); } catch (e) { fail('Speech to text could not start. Tap the microphone again, or type.'); }
+    // If the browser never says it started, don't leave the button looking alive.
+    startTimer = setTimeout(() => { if (my === session && !active) fail('The microphone didn\'t start. Tap "Microphone stuck? Reset it", then tap to answer again. Or type.'); }, 5000);
+    try { r.start(); } catch (e) { if (attempt < 4) retry(); else fail('Speech to text could not start. Tap "Microphone stuck? Reset it", or type.'); }
   }
-  function fail(msg) { wantListen = false; active = false; try { rec && rec.abort(); } catch (e) {} rec = null; session++; voiceMode = false; setMic(false); $('vn-status').textContent = msg; }
+  function fail(msg) { wantListen = false; voiceMode = false; killRec(); setMic(false); $('vn-status').textContent = msg; }
   // Stop listening and wait (briefly) for the last words to arrive.
   function stopListening() {
     wantListen = false;
-    if (!rec || !active) { session++; try { rec && rec.abort(); } catch (e) {} setMic(false); return Promise.resolve(); }
+    if (!rec || !active) { setMic(false); return killRec(); }
     return new Promise(res => {
-      const t = setTimeout(() => { endWaiter = null; session++; setMic(false); res(); }, 900);
-      endWaiter = () => { clearTimeout(t); session++; setMic(false); res(); };
-      try { rec.stop(); } catch (e) { clearTimeout(t); endWaiter = null; session++; setMic(false); res(); }
+      // Don't make the diver wait on a slow browser; it keeps finishing in the background.
+      let out = false; const done = () => { if (!out) { out = true; setMic(false); res(); } };
+      const t = setTimeout(done, 1200);
+      endWaiter = () => { clearTimeout(t); rec = null; session++; done(); };
+      try { rec.stop(); } catch (e) { clearTimeout(t); killRec().then(() => { setMic(false); res(); }); }
     });
+  }
+  async function resetMic() {
+    wantListen = false; voiceMode = false; busy = false;
+    await killRec(); setMic(false); saveDraft();
+    $('vn-status').textContent = 'Microphone reset. Tap to answer when you\'re ready.';
   }
 
   // ---------- reading questions out loud ----------
@@ -284,6 +331,96 @@
     speechSynthesis.speak(u);
   }
 
+
+  // ---------- names: suggestions for words speech to text gets wrong ----------
+  const NAME_Q = ['dive', 'buddy', 'crew'];
+  let myNames = [];
+  try { const n = JSON.parse(localStorage.getItem(KEY + '-names') || '[]'); if (Array.isArray(n)) myNames = n.filter(x => typeof x === 'string'); } catch (e) {}
+  function keepName(n) {
+    n = (n || '').replace(/\s+/g, ' ').trim();
+    if (n.length < 2 || n.length > 40) return;
+    myNames = [n].concat(myNames.filter(x => x.toLowerCase() !== n.toLowerCase())).slice(0, 60);
+    try { localStorage.setItem(KEY + '-names', JSON.stringify(myNames)); } catch (e) {}
+  }
+  // Short buddy answers are names; remember them for next time.
+  function learnNames(d) {
+    String(d.answers.buddy || '').split(/,|;|\band\b|&|\//i).forEach(x => { x = x.trim().replace(/[.!]+$/, ''); if (x && x.split(/\s+/).length <= 3) keepName(x); });
+  }
+  const norm = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+  function lev(a, b) {
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let x = 1; x <= a.length; x++) {
+      const cur = [x];
+      for (let y = 1; y <= b.length; y++) cur[y] = Math.min(prev[y] + 1, cur[y - 1] + 1, prev[y - 1] + (a[x - 1] === b[y - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  // Find words in the answer that sound like a known name, e.g. "Helen our gardens" for Palancar Gardens.
+  function guesses(text) {
+    const words = [...text.matchAll(/[\p{L}\p{N}'’-]+/gu)];
+    const found = [], exact = [];
+    const names = myNames.concat(D.sites.filter(n => !myNames.some(m => m.toLowerCase() === n.toLowerCase())));
+    for (const name of names) {
+      const nn = norm(name); if (nn.length < 4) continue;
+      const k = name.trim().split(/\s+/).length, need = nn.length >= 10 ? 0.6 : 0.72;
+      let best = null, hit = false;
+      outer: for (let len = Math.max(1, k - 1); len <= k + 2; len++) for (let st = 0; st + len <= words.length; st++) {
+        const a = words[st].index, b = words[st + len - 1].index + words[st + len - 1][0].length;
+        const sn = norm(text.slice(a, b));
+        if (!sn || Math.abs(sn.length - nn.length) > Math.max(2, nn.length * 0.4)) continue;
+        if (sn === nn) { hit = true; exact.push({ a, b }); break outer; }
+        const sim = 1 - lev(sn, nn) / Math.max(sn.length, nn.length);
+        if (sim >= need && (!best || sim > best.sim)) best = { name, a, b, sim };
+      }
+      if (best && !hit) found.push(best);
+    }
+    found.sort((x, y) => y.sim - x.sim);
+    const out = [];
+    for (const f of found) {
+      if (exact.some(o => f.a < o.b && o.a < f.b)) continue;  // already a correct name there
+      if (!out.some(o => f.a < o.b && o.a < f.b)) out.push(f); if (out.length === 3) break; }
+    return out;
+  }
+  async function pauseForEdit() { if (wantListen) { voiceMode = false; await stopListening(); } }
+  function chip(label, cls, onTap) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'vn-chip' + (cls ? ' ' + cls : ''); b.textContent = label;
+    b.addEventListener('click', onTap); return b;
+  }
+  // Draw "Did you mean" buttons (and, for name questions, your saved names) under a text box.
+  function drawFix(ta, box, withMine) {
+    box.innerHTML = '';
+    const g = guesses(ta.value);
+    if (g.length) {
+      const row = document.createElement('div'); row.className = 'vn-chips';
+      const lab = document.createElement('span'); lab.className = 'small'; lab.textContent = 'Did you mean:'; row.appendChild(lab);
+      g.forEach(f => row.appendChild(chip(f.name, 'mean', async () => {
+        await pauseForEdit();
+        const v = ta.value, now = guesses(v).find(x => x.name === f.name) || f;
+        ta.value = v.slice(0, now.a) + f.name + v.slice(now.b);
+        keepName(f.name); ta.dispatchEvent(new Event('input'));
+        $('vn-status').textContent = 'Changed to ' + f.name + '.';
+      })));
+      box.appendChild(row);
+    }
+    if (withMine && myNames.length) {
+      const row = document.createElement('div'); row.className = 'vn-chips';
+      const lab = document.createElement('span'); lab.className = 'small'; lab.textContent = 'Your names:'; row.appendChild(lab);
+      myNames.slice(0, 8).forEach(n => row.appendChild(chip(n, '', async () => {
+        await pauseForEdit();
+        const v = ta.value, a = ta.selectionStart ?? v.length, b = ta.selectionEnd ?? v.length;
+        const before = v.slice(0, a), after = v.slice(b);
+        const pad1 = before && !/\s$/.test(before) ? ' ' : '', pad2 = after && !/^[\s.,]/.test(after) ? ' ' : '';
+        ta.value = before + pad1 + n + pad2 + after; keepName(n); ta.dispatchEvent(new Event('input'));
+      })));
+      box.appendChild(row);
+    }
+  }
+  let fixT = null;
+  function fixSoon() { clearTimeout(fixT); fixT = setTimeout(() => { if (Q[i] && !$('vn-ask').hidden) drawFix($('vn-answer'), $('vn-fix'), NAME_Q.includes(Q[i].k)); }, 250); }
+  $('vn-addname').addEventListener('click', () => { const n = $('vn-newname').value; if (!n.trim()) return; keepName(n); $('vn-newname').value = ''; $('vn-status').textContent = 'Added ' + n.trim() + '.'; fixSoon(); });
+  $('vn-newname').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('vn-addname').click(); } });
+
   // ---------- the interview ----------
   let dive = null, i = 0;
   function newDive() { return { id: Date.now().toString(36), created: Date.now(), answers: {} }; }
@@ -297,6 +434,7 @@
     $('vn-back').disabled = i === 0;
     $('vn-next').textContent = i === Q.length - 1 ? 'Check this dive' : 'Next';
     $('vn-status').textContent = '';
+    fixSoon();
     $('vn-q').focus({ preventScroll: true });
     if (listen && SR) talk(q.q, () => { if (Q[i] === q) startListening(); });
     else talk(q.q);
@@ -321,11 +459,17 @@
   $('vn-go').addEventListener('click', () => begin(newDive()));
   $('vn-resume').addEventListener('click', () => { begin(store.draft); });
   $('vn-mic').addEventListener('click', async () => {
-    if (wantListen) { voiceMode = false; await stopListening(); saveDraft(); $('vn-status').textContent = 'Paused. Tap the microphone to keep talking.'; }
-    else { voiceMode = true; startListening(); }
+    if (busy) return;  // ignore extra taps while the microphone is stopping or starting
+    busy = true;
+    try {
+      if (wantListen) { voiceMode = false; await stopListening(); saveDraft(); $('vn-status').textContent = 'Paused. Tap the microphone to keep talking.'; }
+      else { voiceMode = true; await startListening(); }
+    } finally { busy = false; }
   });
+  $('vn-reset').addEventListener('click', resetMic);
+  show('vn-resetrow', !!SR);
   $('vn-answer').addEventListener('focus', async () => { if (wantListen) { voiceMode = false; await stopListening(); $('vn-status').textContent = 'Paused while you type.'; } });
-  $('vn-answer').addEventListener('input', () => { if (!wantListen) saveDraft(); });
+  $('vn-answer').addEventListener('input', () => { if (!wantListen) saveDraft(); fixSoon(); });
   $('vn-next').addEventListener('click', () => go(1));
   $('vn-back').addEventListener('click', () => go(-1));
   $('vn-skip').addEventListener('click', async () => { await stopListening(); $('vn-answer').value = dive.answers[Q[i].k] || ''; go(1); });
@@ -341,15 +485,17 @@
       const l = document.createElement('label');
       l.textContent = q.l;
       const t = document.createElement('textarea'); t.dataset.k = q.k; t.value = dive.answers[q.k] || '';
-      t.addEventListener('input', () => { dive.answers[q.k] = t.value.trim(); store.draft = dive; persist(); });
-      l.appendChild(t); $('vn-review').appendChild(l);
+      const fx = document.createElement('div'); fx.className = 'vn-fix';
+      let ft = null;
+      t.addEventListener('input', () => { dive.answers[q.k] = t.value.trim(); store.draft = dive; persist(); clearTimeout(ft); ft = setTimeout(() => drawFix(t, fx, false), 300); });
+      l.appendChild(t); $('vn-review').appendChild(l); $('vn-review').appendChild(fx); drawFix(t, fx, false);
     });
     $('vn-check').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   $('vn-again').addEventListener('click', () => { show('vn-check', false); show('vn-ask', true); voiceMode = false; ask(0, false); });
   $('vn-save').addEventListener('click', () => {
     const k = store.dives.findIndex(d => d.id === dive.id);
-    dive.saved = Date.now();
+    dive.saved = Date.now(); learnNames(dive);
     if (k >= 0) store.dives[k] = dive; else store.dives.push(dive);
     store.draft = null; dive = null; persist();
     show('vn-check', false); show('vn-start', true); list();
