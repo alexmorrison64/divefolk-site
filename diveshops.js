@@ -31,7 +31,16 @@
     $("ds-count").textContent = shown + (shown === 1 ? " shop" : " shops") + within + " of " + st.label +
       (needs.length ? " with " + needs.map(function (k) { return W[k]; }).join(", ") : "") + (st.ag ? " (" + st.ag + ")" : "");
     $("ds-empty").hidden = shown > 0;
+    if (!shown) {
+      var fit = cards.filter(function (c) { return (!st.ag || c.d.ag.indexOf(st.ag) > -1) && needs.every(function (k) { return ok(c.d, k); }); });
+      var near = fit.length ? Math.max(1, Math.round(fit[0].dist)) : 0;
+      $("ds-emptymsg").textContent = fit.length
+        ? "No shops" + within + ". The nearest " + (needs.length || st.ag ? "match" : "shop") + " is about " + near + " miles away" + (near > 100 ? ". DiveFolk lists shops in DC, Maryland and Virginia so far." : ".")
+        : "No shops match all of that yet. Try turning off a filter.";
+      $("ds-widen").hidden = !fit.length;
+    }
   }
+  $("ds-widen").onclick = function () { st.dist = 9999; $("ds-dist").value = "9999"; render(); };
   form.hidden = false;
   $("ds-from").onchange = function (e) { var t = towns[+e.target.value]; st.at = [t[1], t[2]]; st.label = t[0]; $("ds-locnote").hidden = true; render(); };
   $("ds-dist").onchange = function (e) { st.dist = +e.target.value; render(); };

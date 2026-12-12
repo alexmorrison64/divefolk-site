@@ -110,7 +110,11 @@
   const start = new URLSearchParams(location.search).get('q') || '';
   q.value = start; run(start);
   let t; q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => run(q.value), 200); });
-  q.form.addEventListener('submit', e => { e.preventDefault(); run(q.value); });
+  q.form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!q.value.trim()) { list.innerHTML = ''; msg.textContent = 'Type a word or two to search, such as "split dives" or "Dominica".'; q.focus(); return; }
+    run(q.value);
+  });
   msg.addEventListener('click', e => { const a = e.target.closest('a[data-q]'); if (!a) return; e.preventDefault(); q.value = a.dataset.q; run(q.value); });
   q.focus();
 })();
