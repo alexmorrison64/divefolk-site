@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<title>Dive voice notes: answer a few questions out loud after each dive | DiveFolk</title>
+<meta name="description" content="After a dive, tap Start and answer a few log questions out loud. DiveFolk writes down what you say and keeps your notes on your phone.">
+<link rel="canonical" href="https://divefolk.com/dive-voice-notes.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DiveFolk">
+<meta property="og:title" content="Dive voice notes: answer a few questions out loud after each dive | DiveFolk">
+<meta property="og:description" content="After a dive, tap Start and answer a few log questions out loud. DiveFolk writes down what you say and keeps your notes on your phone.">
+<meta property="og:url" content="https://divefolk.com/dive-voice-notes.html">
+<meta property="og:image" content="https://divefolk.com/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon-64.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/atkinson-hyperlegible-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/bricolage-grotesque-normal-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="fonts.css?v=6c5af315">
+<link rel="stylesheet" href="site.css?v=d46ee7d7">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "DiveFolk", "item": "https://divefolk.com/"}, {"@type": "ListItem", "position": 2, "name": "Dive voice notes: answer a few questions out loud after each dive", "item": "https://divefolk.com/dive-voice-notes.html"}]}</script>
+<meta name="robots" content="noindex">
+<style>
+.vn-big { font-size: 1.2rem; min-height: 56px; padding: 12px 26px; }
+.vn-mic { display: inline-flex; align-items: center; gap: 10px; }
+.vn-mic svg { width: 22px; height: 22px; }
+.vn-mic.on { background: #B3261E; border-color: #B3261E; color: #fff; }
+.vn-dot { width: 12px; height: 12px; border-radius: 50%; background: #fff; animation: vnp 1.1s ease-in-out infinite; }
+@keyframes vnp { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .vn-dot { animation: none; } }
+.vn-progress { height: 8px; background: var(--band); border-radius: 99px; overflow: hidden; }
+.vn-progress i { display: block; height: 100%; width: 0; background: var(--ocean); transition: width .25s; }
+.vn-q { font-size: var(--step-2); line-height: 1.2; margin: 0; }
+#vn-answer { min-height: 150px; font-size: 1.1rem; width: 100%; }
+.vn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.vn-row .spacer { flex: 1; }
+.vn-status { min-height: 1.4em; margin: 0; }
+.vn-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.vn-list li { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.vn-list li b { flex: 1 1 220px; overflow-wrap: anywhere; }
+.vn-review { display: grid; gap: 14px; }
+.vn-review label { display: grid; gap: 6px; font-weight: 600; }
+.vn-review textarea { min-height: 70px; font-weight: 400; }
+.vn-small-btn { min-height: 40px; padding: 6px 14px; font-size: 0.95rem; }
+.vn-check { display: flex; gap: 10px; align-items: center; font-weight: 400; }
+.vn-check input { width: 22px; height: 22px; }
+</style>
+</head>
+<body>
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="index.html"><img src="img/turtle-icon.png" alt="" width="44" height="43"><span>DiveFolk</span></a>
+  <form class="hsearch" role="search" action="search.html" method="get"><label for="hs-q" class="visually-hidden">Search DiveFolk</label><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="hs-q" name="q" type="search" placeholder="Search guides, dive sites, news" autocomplete="off" aria-controls="hs-list" aria-autocomplete="list"><ul class="hs-list" id="hs-list" role="listbox" hidden></ul></form>
+  <a class="join hjoin" href="join.html">Join free</a>
+  <a class="msearch" href="search.html" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></a>
+  <button type="button" class="menubtn" aria-expanded="false" aria-controls="mainnav"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>Menu</button>
+  <nav class="nav" id="mainnav" aria-label="Main"><ul class="navlist"><li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-learn">Learn<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4.5 6 8.5 10 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div class="dd-panel wide" id="dd-learn"><div class="dd-col"><p class=dd-h>Getting started</p><ul><li><a href="thinking-about-diving.html">Thinking about diving?<small>Try it first</small></a></li><li><a href="new-to-diving.html">New to diving<small>Your first year</small></a></li><li><a href="diving-with-a-newer-buddy.html">Diving with a newer buddy</a></li><li><a href="ear-basics.html">Ear basics<small>Equalizing, when to stop</small></a></li></ul></div><div class="dd-col"><p class=dd-h>Gear</p><ul><li><a href="buying-dive-gear.html">Buying dive gear<small>Save money, skip mistakes</small></a></li><li><a href="dive-computers-2026.html">Dive computers for 2026<small>ScubaLab's picks, plus what owners say</small></a></li><li><a href="steel-vs-aluminum-tanks.html">Steel vs aluminum tanks</a></li><li><a href="wetsuits-and-drysuits.html">Wetsuits and drysuits</a></li><li><a href="printables.html">Free printables<small>Checklists and quick references to print</small></a></li></ul></div></div></li><li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-where">Where to dive<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4.5 6 8.5 10 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div class="dd-panel wide" id="dd-where"><div class="dd-col"><p class=dd-h>Near DC</p><ul><li><a href="where-to-dive-near-dc.html">All sites and drive times</a></li><li><a href="lake-phoenix.html">Lake Phoenix, VA</a></li><li><a href="lake-allure.html">Lake Allure, PA</a></li><li><a href="willow-springs.html">Willow Springs, PA</a></li><li><a href="lake-hydra.html">Lake Hydra, PA</a></li><li><a href="summersville-lake.html">Summersville Lake, WV</a></li><li><a href="virginia-beach-wrecks.html">Virginia Beach wrecks</a></li><li><a href="nc-wrecks.html">North Carolina wrecks</a></li></ul></div><div class="dd-col"><p class=dd-h>Trips</p><ul><li><a href="lakes-and-quarries.html">Best US lakes and quarries<small>Clear water across the country</small></a></li><li><a href="group-dive-trips.html">Dive trip calendar<small>Group trips you can join</small></a></li><li><a href="last-minute-dive-deals.html">Last minute deals<small>Spots open, leaving soon</small></a></li><li><a href="trips.html">Trip reports<small>From divers who went</small></a></li><li><a href="tip-reef.html">Tip Reef<small>Quick tips on a world map</small></a></li></ul></div></div></li><li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-people">People and shops<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4.5 6 8.5 10 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div class="dd-panel" id="dd-people"><div class="dd-col"><ul><li><a href="dive-shops.html">Dive shops near me<small>Gear, repair, trips, classes</small></a></li><li><a href="dive-buddies.html">Find a dive buddy<small>Buddies and trip roommates</small></a></li><li><a href="resources.html">Best of the diving web<small>Forums, groups, safety</small></a></li></ul></div></div></li><li class="dd"><button type="button" class="dd-btn" aria-expanded="false" aria-controls="dd-tools">Logbook and dive data<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 4.5 6 8.5 10 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div class="dd-panel" id="dd-tools"><div class="dd-col"><ul><li><a href="logbook.html">DiveFolk Logbook<small>Free dive log cleanup tool</small></a></li><li><a href="talk-your-log.html">Talk your log<small>Voice notes after each dive</small></a></li><li><a href="which-dive-log-app.html">Which dive log app?</a></li><li><a href="tech.html">Technology explained<small>Your computer and dive data</small></a></li><li><a href="split-dives.html">Why your computer splits dives</a></li></ul></div></div></li><li><a class="top" href="ai.html">AI prompts</a></li><li><a class="top" href="news.html">News</a></li><li class="mabout"><a class="top" href="about.html">About DiveFolk</a></li><li class="mjoin"><a class="join" href="join.html">Join free</a></li></ul></nav>
+</div></header>
+<script src="nav.js?v=23bf66bd" defer></script>
+<main>
+
+<section class="page-head"><div class="wrap">
+  <div>
+    <p class="eyebrow">DiveFolk Logbook &middot; Voice notes <span class="chip beta" style="margin-left:8px">Test version</span></p>
+    <h1>Dive voice notes</h1>
+    <p class="lede">Out of the water after a dive? Tap Start. DiveFolk asks one log question at a time, you answer out loud, and it writes down what you say. Your notes stay on this phone, ready for your logbook later.</p>
+  </div>
+  <img src="img/turtle-swim.png" alt="" width="544" height="404">
+</div></section><nav class="onpage" aria-label="On this page"><div class="wrap"><details><summary>On this page</summary><ul><li><a href="#start-a-dive">Start a dive</a></li><li><a href="#vn-q"></a></li><li><a href="#check-this-dive">Check this dive</a></li><li><a href="#your-saved-dives">Your saved dives</a></li><li><a href="#good-to-know">Good to know</a></li></ul></details></div></nav>
+
+<section class="band" style="padding-top:0"><div class="wrap tool stack" style="gap:20px">
+  <div class="betanote" role="note" id="vn-support">
+    <p><b>Before you start:</b> speech to text works in Chrome on Android and on computers, Samsung Internet, and Safari on iPhone and Mac. It doesn't work in Firefox. Where it doesn't work, you can type, or tap the microphone on your phone's keyboard. Your notes are saved only in this browser on this device: clearing your browser data or history deletes them, so copy or download them at the end of each trip.</p>
+  </div>
+  <p class="vn-status" id="vn-cando" aria-live="polite"></p>
+
+  <div class="card" id="vn-start">
+    <h2 id="start-a-dive">Start a dive</h2>
+    <p>Do this once you're out of the water with your gear secured, on the boat or at the car. Twelve short questions; skip any you like.</p>
+    <label class="vn-check"><input type="checkbox" id="vn-speak"> Read each question out loud</label>
+    <div class="vn-row"><button class="btn vn-big" type="button" id="vn-go">Start</button><button class="btn ghost" type="button" id="vn-resume" hidden>Finish the dive you started</button></div>
+  </div>
+
+  <div class="card" id="vn-ask" hidden>
+    <div class="vn-row"><span class="small muted" id="vn-count"></span><span class="spacer"></span><button class="btn ghost vn-small-btn" type="button" id="vn-quit">Save and stop</button></div>
+    <div class="vn-progress" aria-hidden="true"><i id="vn-bar"></i></div>
+    <h2 class="vn-q" id="vn-q" tabindex="-1"></h2>
+    <p class="muted" id="vn-hint" style="margin:0"></p>
+    <div class="vn-row"><button class="btn vn-big vn-mic" type="button" id="vn-mic" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Tap to answer</span></button></div>
+    <p class="vn-status small" id="vn-status" aria-live="polite"></p>
+    <label for="vn-answer" class="small">Your answer (you can fix it here)</label>
+    <textarea id="vn-answer" rows="5"></textarea>
+    <div class="vn-row">
+      <button class="btn ghost" type="button" id="vn-back">Back</button>
+      <button class="btn ghost" type="button" id="vn-skip">Skip</button>
+      <span class="spacer"></span>
+      <button class="btn vn-big" type="button" id="vn-next">Next</button>
+    </div>
+  </div>
+
+  <div class="card" id="vn-check" hidden>
+    <h2 id="check-this-dive">Check this dive</h2>
+    <p>Fix anything it heard wrong, then save.</p>
+    <div class="vn-review" id="vn-review"></div>
+    <div class="vn-row"><button class="btn vn-big" type="button" id="vn-save">Save this dive</button><button class="btn ghost" type="button" id="vn-again">Back to the questions</button><span class="spacer"></span><button class="btn ghost" type="button" id="vn-discard">Delete this dive</button></div>
+  </div>
+
+  <div class="card" id="vn-saved">
+    <h2 id="your-saved-dives">Your saved dives</h2>
+    <p class="muted" id="vn-none">No dives saved on this device yet.</p>
+    <ul class="vn-list" id="vn-list"></ul>
+    <div id="vn-export" hidden class="stack" style="gap:12px">
+      <h3>At the end of your trip</h3>
+      <div class="vn-row">
+        <button class="btn" type="button" id="vn-copy">Copy all notes</button>
+        <button class="btn ghost" type="button" id="vn-file">Download as a text file</button>
+        <button class="btn ghost" type="button" id="vn-ai">Copy notes with the AI prompt</button>
+      </div>
+      <p class="small vn-status" id="vn-expmsg" aria-live="polite"></p>
+      <p class="small">"Copy notes with the AI prompt" gives you the <a href="ai.html#logbook">voice notes prompt</a> with your notes already in it. Paste it into your own AI assistant, and paste the table it gives you into the <a href="logbook.html#paper">DiveFolk Logbook</a> to match your notes with your computer's dives. Or use your notes to fill in your paper logbook. More in <a href="talk-your-log.html">Talk your log</a>.</p>
+      <div class="vn-row"><span class="spacer"></span><button class="btn ghost vn-small-btn" type="button" id="vn-wipe">Delete all saved dives</button></div>
+    </div>
+  </div>
+
+  <div class="card guide">
+    <h2 id="good-to-know">Good to know</h2>
+    <ul class="checks">
+      <li><b>Who hears you:</b> DiveFolk never receives your voice or your notes. Your browser does the speech to text, and Chrome and Safari may send the sound to Google's or Apple's speech service to do it. If you'd rather not, type your answers.</li>
+      <li><b>No signal on the boat?</b> Speech to text often needs an internet connection. If it stops working offshore, type short notes, or record a voice memo and fill this in later.</li>
+      <li><b>On iPhone, use Safari.</b> If the microphone won't start, check that Safari is allowed to use the microphone for divefolk.com. Turning on Siri or dictation in Settings may also be needed.</li>
+      <li><b>Keep it dry.</b> Dry your hands and keep the phone in a case or dry bag on the boat. Your buddy, your gear and the crew come first.</li>
+      <li><b>Not a logbook.</b> These are quick notes to help you fill in your real log later. Copy or download them before you leave the trip, and before you clear your browser.</li>
+    </ul>
+    <p class="small muted">The idea came from Carlos, Alex's dive buddy and oldest friend. Something not working on your phone? Email <a href="mailto:hello@divefolk.com?subject=Dive%20voice%20notes">hello@divefolk.com</a> with your phone and browser.</p>
+  </div>
+</div></section>
+<script type="application/json" id="vn-data">{"q": [{"k": "dive", "q": "Which dive was this?", "h": "Dive number, date and dive site. \"Dive 3, Tuesday, Palancar Gardens.\"", "l": "Which dive"}, {"k": "timein", "q": "What time did you go in?", "h": "\"About 10:15.\"", "l": "Time in"}, {"k": "depth", "q": "What was your max depth?", "h": "\"62 feet.\" Your computer has it, but say it anyway.", "l": "Max depth"}, {"k": "time", "q": "How long was the dive?", "h": "Bottom time in minutes. \"48 minutes.\"", "l": "Bottom time"}, {"k": "temp", "q": "What was the water temperature?", "h": "At depth, if your computer shows it. \"81 degrees.\"", "l": "Water temperature"}, {"k": "vis", "q": "How was the visibility?", "h": "A rough guess is fine. \"About 80 feet.\"", "l": "Visibility"}, {"k": "cond", "q": "What were the conditions?", "h": "Current, surge, waves, the entry and exit, boat or shore.", "l": "Conditions"}, {"k": "buddy", "q": "Who did you dive with?", "h": "Your buddy, and the guide or boat.", "l": "Buddy and guide"}, {"k": "air", "q": "How was your air?", "h": "Start and end pressure, and your tank. \"3,000 to 900, aluminum 80.\"", "l": "Air"}, {"k": "saw", "q": "What did you see?", "h": "The creatures, the swim-through, the thing you want to remember.", "l": "What I saw"}, {"k": "gear", "q": "How did your gear do?", "h": "Weight, wetsuit, and anything that leaked, slipped or broke.", "l": "Gear"}, {"k": "other", "q": "Anything else to remember?", "h": "What you'd do differently, a skill to practice, a question for the shop.", "l": "Anything else"}], "prompt": "Here are the voice notes I recorded after each dive on my trip to {{place|Destination|Cozumel, Mexico}}, from {{dates|Trip dates|December 6 to 10, 2026}}. They are transcripts, so expect some misheard words.\n\n{{notes|Paste all your transcripts, in dive order|Dive 1, Sunday, Palancar Gardens. In at 9:40. Max 62 feet, 48 minutes...}}\n\nMake one row per dive, in date and time order, numbered from {{first|First dive number on this trip|37}}. Start with a header row using exactly these column names, in this order:\nDive #, Date, Time in, Time out, Bottom time (min), Max depth (ft), Dive site, Location, Country, Buddy, Water temp at depth (°F), Visibility (ft), Start pressure (psi), End pressure (psi), Weight (lb), Exposure suit, Notes\n\nWrite dates as YYYY-MM-DD and times like 10:05 AM. Use only what my notes say. If something is missing or unclear, leave that cell blank; don't guess. If I gave meters, Celsius or bar, convert to feet, Fahrenheit and psi. Put conditions, what I saw and any gear problems in Notes, in short sentences close to my own words. List anything you weren't sure about, including notes that might be about the same dive, under \"Please check\" with the dive number.\n\nThen, under the table, write a short entry for each dive that I can copy into a paper logbook."}</script>
+
+
+<section class="updates" aria-labelledby="upd-h"><div class="wrap">
+  <form id="updatesform" class="updates-form" novalidate>
+    <div class="stack" style="gap:4px">
+      <h2 id="upd-h">Get DiveFolk updates</h2>
+      <p>An email when we add a new tool or guide. About once a month, never more than that. Unsubscribe any time.</p>
+    </div>
+    <div class="updates-fields">
+      <label><span class="visually-hidden">First name</span><input name="uname" placeholder="First name" autocomplete="given-name" required></label>
+      <label><span class="visually-hidden">Email</span><input name="uemail" type="email" placeholder="Email" autocomplete="email" required></label>
+      <button class="btn" type="submit">Notify me</button>
+    </div>
+    <p class="small muted">For people 13 and older. We never sell your information. <a href="privacy.html">Privacy</a></p>
+    <p class="formmsg" role="status" hidden></p>
+  </form>
+</div></section>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <nav class="fcols" aria-label="Footer"><div><p class="fh"><a href="new-to-diving.html">Learn</a></p><ul><li><a href="thinking-about-diving.html">Thinking about diving?</a></li><li><a href="new-to-diving.html">New to diving</a></li><li><a href="diving-with-a-newer-buddy.html">Diving with a newer buddy</a></li><li><a href="ear-basics.html">Ear basics</a></li><li><a href="buying-dive-gear.html">Buying dive gear</a></li><li><a href="dive-computers-2026.html">Dive computers for 2026</a></li><li><a href="steel-vs-aluminum-tanks.html">Steel vs aluminum tanks</a></li><li><a href="wetsuits-and-drysuits.html">Wetsuits and drysuits</a></li><li><a href="printables.html">Free printables</a></li></ul></div><div><p class="fh"><a href="where-to-dive-near-dc.html">Where to dive</a></p><ul><li><a href="where-to-dive-near-dc.html">All sites and drive times</a></li><li><a href="lake-phoenix.html">Lake Phoenix, VA</a></li><li><a href="lake-allure.html">Lake Allure, PA</a></li><li><a href="willow-springs.html">Willow Springs, PA</a></li><li><a href="lake-hydra.html">Lake Hydra, PA</a></li><li><a href="summersville-lake.html">Summersville Lake, WV</a></li><li><a href="virginia-beach-wrecks.html">Virginia Beach wrecks</a></li><li><a href="nc-wrecks.html">North Carolina wrecks</a></li><li><a href="lakes-and-quarries.html">Best US lakes and quarries</a></li><li><a href="group-dive-trips.html">Dive trip calendar</a></li><li><a href="last-minute-dive-deals.html">Last minute deals</a></li><li><a href="trips.html">Trip reports</a></li><li><a href="tip-reef.html">Tip Reef</a></li></ul></div><div><p class="fh"><a href="dive-shops.html">People and shops</a></p><ul><li><a href="dive-shops.html">Dive shops near me</a></li><li><a href="dive-buddies.html">Find a dive buddy</a></li><li><a href="resources.html">Best of the diving web</a></li></ul></div><div><p class="fh"><a href="logbook.html">Logbook and dive data</a></p><ul><li><a href="logbook.html">DiveFolk Logbook</a></li><li><a href="talk-your-log.html">Talk your log</a></li><li><a href="which-dive-log-app.html">Which dive log app?</a></li><li><a href="tech.html">Technology explained</a></li><li><a href="split-dives.html">Why your computer splits dives</a></li></ul></div><div><p class="fh">DiveFolk</p><ul><li><a href="index.html">Home</a></li><li><a href="news.html">News</a></li><li><a href="ai.html">AI prompts</a></li><li><a href="commons.html#all">Everything on DiveFolk</a></li><li><a href="about.html">About</a></li><li><a href="join.html">Join free</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="review-policy.html">Review policy</a></li></ul></div></nav>
+  <p class="byus"><b>For divers, by divers.</b> Have a tip, an idea to make DiveFolk better, or something that didn't work? Email <a href="mailto:hello@divefolk.com?subject=Idea%20for%20DiveFolk">hello@divefolk.com</a>. We read every message.</p>
+  <p>DiveFolk is free and independent. It is not affiliated with PADI, DAN, Shearwater or any dive computer maker; their names are used only to say what DiveFolk works with.</p>
+  <p>&copy; 2026 DiveFolk</p>
+</div></footer>
+<script>
+(function () {
+  const D = JSON.parse(document.getElementById('vn-data').textContent);
+  const Q = D.q, KEY = 'divefolk-voice-notes-v1';
+  const $ = id => document.getElementById(id);
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+
+  // ---------- storage (this browser only) ----------
+  let store = { dives: [], draft: null }, storageOK = true;
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && Array.isArray(s.dives)) store = s; }
+  catch (e) { storageOK = false; }
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(store)); }
+    catch (e) { storageOK = false; $('vn-cando').textContent = "This browser won't let DiveFolk save notes (private browsing can do this). Copy your notes before you leave this page."; }
+  }
+  try { $('vn-speak').checked = localStorage.getItem(KEY + '-speak') === '1'; } catch (e) {}
+  if (!canSpeak) $('vn-speak').closest('label').hidden = true;
+  $('vn-speak').addEventListener('change', () => { try { localStorage.setItem(KEY + '-speak', $('vn-speak').checked ? '1' : '0'); } catch (e) {} });
+
+  $('vn-cando').textContent = SR
+    ? 'Speech to text is available in this browser. Tap the microphone and talk.'
+    : "This browser can't turn speech into text, so type your answers, or tap the microphone on your keyboard. On iPhone, try Safari; on Android, Chrome.";
+
+  // ---------- helpers ----------
+  const fmtDate = ms => new Date(ms).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const join = (...parts) => parts.map(s => (s || '').trim()).filter(Boolean).join(' ');
+  const show = (id, on) => { $(id).hidden = !on; };
+  let wake = null;
+  async function keepAwake(on) {
+    try {
+      if (on && 'wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); }
+      if (!on && wake) { await wake.release(); wake = null; }
+    } catch (e) { wake = null; }
+  }
+
+  // ---------- speech recognition ----------
+  let rec = null, session = 0, wantListen = false, committed = '', lastFinal = '', restarts = 0, voiceMode = false, endWaiter = null;
+  function setMic(on) {
+    const b = $('vn-mic');
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.querySelector('span').textContent = on ? 'Listening... tap to pause' : 'Tap to answer';
+    const dot = b.querySelector('.vn-dot');
+    if (on && !dot) b.insertAdjacentHTML('afterbegin', '<i class="vn-dot" aria-hidden="true"></i>');
+    if (!on && dot) dot.remove();
+  }
+  function startListening() {
+    if (!SR) { $('vn-answer').focus(); $('vn-status').textContent = 'Type your answer, or tap the microphone on your keyboard.'; return; }
+    stopTalking();
+    wantListen = true; restarts = 0; committed = $('vn-answer').value.trim();
+    openSession();
+  }
+  function openSession() {
+    const my = ++session;
+    lastFinal = '';
+    try {
+      rec = new SR();
+      rec.lang = navigator.language || 'en-US';
+      rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+    } catch (e) { fail('Speech to text could not start here. Type your answer instead.'); return; }
+    rec.onstart = () => { if (my === session) { setMic(true); $('vn-status').textContent = 'Listening. Talk now; tap Next when you\'re done.'; } };
+    rec.onresult = e => {
+      if (my !== session) return;
+      let fin = '', interim = '';
+      for (let i = 0; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) fin += t + ' '; else interim += t + ' ';
+      }
+      // Some browsers drop earlier words after a pause; keep what we already heard.
+      if (lastFinal && !fin.trim().startsWith(lastFinal.trim().slice(0, 20))) { committed = join(committed, lastFinal); }
+      lastFinal = fin;
+      $('vn-answer').value = join(committed, fin, interim);
+    };
+    rec.onerror = e => {
+      if (my !== session) return;
+      const err = e.error;
+      if (err === 'no-speech' || err === 'aborted') return;
+      wantListen = false;
+      if (err === 'not-allowed' || err === 'service-not-allowed') fail('The microphone or speech to text is blocked for this site. Allow the microphone in your browser settings, or type your answer.');
+      else if (err === 'network') fail('Speech to text needs an internet connection in this browser. Type your answer, or try again when you have signal.');
+      else if (err === 'audio-capture') fail('No microphone found. Type your answer instead.');
+      else fail('Speech to text stopped (' + err + '). Tap the microphone to try again, or type.');
+    };
+    rec.onend = () => {
+      if (my !== session) return;
+      committed = $('vn-answer').value.trim(); lastFinal = '';
+      if (endWaiter) { const w = endWaiter; endWaiter = null; w(); }
+      if (wantListen && restarts < 30) { restarts++; setTimeout(() => { if (wantListen && my === session) openSession(); }, 250); return; }
+      setMic(false);
+    };
+    try { rec.start(); } catch (e) { fail('Speech to text could not start. Tap the microphone again, or type.'); }
+  }
+  function fail(msg) { wantListen = false; voiceMode = false; setMic(false); $('vn-status').textContent = msg; }
+  // Stop listening and wait (briefly) for the last words to arrive.
+  function stopListening() {
+    wantListen = false;
+    if (!rec) { setMic(false); return Promise.resolve(); }
+    return new Promise(res => {
+      const t = setTimeout(() => { endWaiter = null; session++; setMic(false); res(); }, 900);
+      endWaiter = () => { clearTimeout(t); session++; setMic(false); res(); };
+      try { rec.stop(); } catch (e) { clearTimeout(t); endWaiter = null; session++; setMic(false); res(); }
+    });
+  }
+
+  // ---------- reading questions out loud ----------
+  function stopTalking() { if (canSpeak) try { speechSynthesis.cancel(); } catch (e) {} }
+  function talk(text, then) {
+    if (!canSpeak || !$('vn-speak').checked) { then && then(); return; }
+    stopTalking();
+    let done = false; const fin = () => { if (!done) { done = true; then && then(); } };
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US'; u.rate = 1; u.onend = fin; u.onerror = fin;
+    setTimeout(fin, 1500 + text.length * 90);  // some phones never fire onend
+    speechSynthesis.speak(u);
+  }
+
+  // ---------- the interview ----------
+  let dive = null, i = 0;
+  function newDive() { return { id: Date.now().toString(36), created: Date.now(), answers: {} }; }
+  function saveDraft() { if (dive) { dive.answers[Q[i] ? Q[i].k : ''] = $('vn-answer').value.trim(); delete dive.answers['']; store.draft = dive; persist(); } }
+  function ask(n, listen) {
+    i = n; const q = Q[i];
+    $('vn-count').textContent = `Question ${i + 1} of ${Q.length}`;
+    $('vn-bar').style.width = ((i) / Q.length * 100) + '%';
+    $('vn-q').textContent = q.q; $('vn-hint').textContent = q.h;
+    $('vn-answer').value = dive.answers[q.k] || '';
+    $('vn-back').disabled = i === 0;
+    $('vn-next').textContent = i === Q.length - 1 ? 'Check this dive' : 'Next';
+    $('vn-status').textContent = '';
+    $('vn-q').focus({ preventScroll: true });
+    if (listen && SR) talk(q.q, () => { if (Q[i] === q) startListening(); });
+    else talk(q.q);
+  }
+  function begin(d) {
+    dive = d; show('vn-start', false); show('vn-check', false); show('vn-ask', true);
+    keepAwake(true);
+    // The first tap on Start also starts listening, so it's one tap per question from here.
+    voiceMode = !!SR;
+    ask(0, voiceMode);
+    $('vn-ask').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  async function go(delta) {
+    const listen = wantListen || voiceMode;
+    await stopListening();
+    saveDraft();
+    const n = i + delta;
+    if (n < 0) return;
+    if (n >= Q.length) { review(); return; }
+    ask(n, listen && voiceMode);
+  }
+  $('vn-go').addEventListener('click', () => begin(newDive()));
+  $('vn-resume').addEventListener('click', () => { begin(store.draft); });
+  $('vn-mic').addEventListener('click', async () => {
+    if (wantListen) { voiceMode = false; await stopListening(); saveDraft(); $('vn-status').textContent = 'Paused. Tap the microphone to keep talking.'; }
+    else { voiceMode = true; startListening(); }
+  });
+  $('vn-answer').addEventListener('focus', async () => { if (wantListen) { voiceMode = false; await stopListening(); $('vn-status').textContent = 'Paused while you type.'; } });
+  $('vn-answer').addEventListener('input', () => { if (!wantListen) saveDraft(); });
+  $('vn-next').addEventListener('click', () => go(1));
+  $('vn-back').addEventListener('click', () => go(-1));
+  $('vn-skip').addEventListener('click', async () => { await stopListening(); $('vn-answer').value = dive.answers[Q[i].k] || ''; go(1); });
+  $('vn-quit').addEventListener('click', async () => { await stopListening(); saveDraft(); review(); });
+
+  // ---------- check and save ----------
+  function review() {
+    stopTalking(); keepAwake(false);
+    show('vn-ask', false); show('vn-check', true);
+    $('vn-review').innerHTML = '';
+    Q.forEach(q => {
+      const l = document.createElement('label');
+      l.textContent = q.l;
+      const t = document.createElement('textarea'); t.dataset.k = q.k; t.value = dive.answers[q.k] || '';
+      t.addEventListener('input', () => { dive.answers[q.k] = t.value.trim(); store.draft = dive; persist(); });
+      l.appendChild(t); $('vn-review').appendChild(l);
+    });
+    $('vn-check').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('vn-again').addEventListener('click', () => { show('vn-check', false); show('vn-ask', true); voiceMode = false; ask(0, false); });
+  $('vn-save').addEventListener('click', () => {
+    const k = store.dives.findIndex(d => d.id === dive.id);
+    dive.saved = Date.now();
+    if (k >= 0) store.dives[k] = dive; else store.dives.push(dive);
+    store.draft = null; dive = null; persist();
+    show('vn-check', false); show('vn-start', true); list();
+    $('vn-expmsg').textContent = 'Saved on this device.';
+    $('vn-saved').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('vn-discard').addEventListener('click', () => {
+    if (!confirm('Delete this dive\'s notes? This can\'t be undone.')) return;
+    store.dives = store.dives.filter(d => d.id !== dive.id); store.draft = null; dive = null; persist();
+    show('vn-check', false); show('vn-start', true); list();
+  });
+
+  // ---------- saved dives ----------
+  const title = d => (d.answers.dive || 'Dive with no name').slice(0, 70);
+  function list() {
+    const ul = $('vn-list'); ul.innerHTML = '';
+    store.dives.forEach(d => {
+      const li = document.createElement('li');
+      const b = document.createElement('b'); b.textContent = title(d);
+      const s = document.createElement('span'); s.className = 'small muted'; s.textContent = 'Saved ' + fmtDate(d.created);
+      const e = document.createElement('button'); e.type = 'button'; e.className = 'btn ghost vn-small-btn'; e.textContent = 'Open';
+      e.addEventListener('click', () => { dive = JSON.parse(JSON.stringify(d)); show('vn-start', false); show('vn-ask', false); review(); });
+      li.append(b, s, e); ul.appendChild(li);
+    });
+    show('vn-none', !store.dives.length); show('vn-export', !!store.dives.length);
+    show('vn-resume', !!(store.draft && Object.values(store.draft.answers || {}).some(Boolean)));
+  }
+  function asText() {
+    return store.dives.map((d, n) => [`Dive note ${n + 1} (recorded ${fmtDate(d.created)})`]
+      .concat(Q.filter(q => d.answers[q.k]).map(q => `${q.l}: ${d.answers[q.k]}`)).join('\n')).join('\n\n');
+  }
+  async function copy(text, okMsg) {
+    try { await navigator.clipboard.writeText(text); $('vn-expmsg').textContent = okMsg; }
+    catch (e) {
+      const t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {}
+      t.remove(); $('vn-expmsg').textContent = ok ? okMsg : "Your browser wouldn't copy. Use Download as a text file instead.";
+    }
+  }
+  $('vn-copy').addEventListener('click', () => copy(asText(), 'Copied. Paste your notes into a note, an email or your log.'));
+  $('vn-ai').addEventListener('click', () => {
+    const text = D.prompt.replace(/\{\{(\w+)\|([^|}]+)\|[^}]*\}\}/g, (_, k, l) => k === 'notes' ? asText() : `[${l}]`);
+    copy(text, 'Copied. Paste it into your AI assistant and fill in the parts in [brackets].');
+  });
+  $('vn-file').addEventListener('click', () => {
+    const blob = new Blob([asText() + '\n'], { type: 'text/plain' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'divefolk-dive-notes-' + new Date().toISOString().slice(0, 10) + '.txt';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    $('vn-expmsg').textContent = 'Downloaded. Check your Downloads or Files app.';
+  });
+  $('vn-wipe').addEventListener('click', () => {
+    if (!confirm('Delete every saved dive on this device? Copy or download them first if you still need them.')) return;
+    store = { dives: [], draft: null }; persist(); list(); $('vn-expmsg').textContent = '';
+  });
+  window.addEventListener('pagehide', () => { if (dive && !$('vn-ask').hidden) saveDraft(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && dive && !$('vn-ask').hidden) keepAwake(true); });
+  list();
+})();
+</script>
+<script src="updates.js?v=8330332c" defer></script>
+</body>
+</html>
