@@ -22,16 +22,25 @@
     return isFinite(v) ? v : null;
   }
 
+  // A real calendar date in a plausible dive-computer year.
+  function validDate(y, mo, d) {
+    if (!(y >= 1980 && y <= 2100 && mo >= 1 && mo <= 12 && d >= 1)) return false;
+    return d <= new Date(Date.UTC(y, mo, 0)).getUTCDate();
+  }
+  // Limits for values a dive computer could really record. Anything outside is a damaged file.
+  const MAX_DEPTH_M = 350, MAX_DURATION_SEC = 24 * 3600;
+
   // Shearwater writes local wall-clock time but tags it "Z"; treat it as local.
   function parseLocal(s) {
     s = (s || '').trim();
     const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
     if (d) { // date only: assume midnight and flag it
+      if (!validDate(+d[1], +d[2], +d[3])) return null;
       return { y: +d[1], mo: +d[2], d: +d[3], h: 0, mi: 0, s: 0, noTime: true,
                epoch: Date.UTC(+d[1], +d[2] - 1, +d[3]) / 1000 };
     }
     const m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/.exec(s);
-    if (!m) return null;
+    if (!m || !validDate(+m[1], +m[2], +m[3]) || +m[4] > 23 || +m[5] > 59 || +(m[6] || 0) > 59) return null;
     return { y: +m[1], mo: +m[2], d: +m[3], h: +m[4], mi: +m[5], s: +(m[6] || 0),
              epoch: Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)) / 1000 };
   }
@@ -77,13 +86,18 @@
       const temps = samples.map(s => s.tempK).filter(v => v != null && v > 200);
       const duration = num(after, 'diveduration') ||
         (samples.length ? samples[samples.length - 1].t : 0);
+      const maxDepth = num(after, 'greatestdepth') || Math.max(0, ...samples.map(s => s.depth));
+      if (!(maxDepth > 0 && maxDepth <= MAX_DEPTH_M && duration > 0 && duration <= MAX_DURATION_SEC)) {
+        if (stats) stats.badValues = (stats.badValues || 0) + 1;
+        return null;
+      }
       return {
         source: sourceName || '',
         computerNumber: num(before, 'divenumber'),
         start,
         duration,
         end: start.epoch + duration,
-        maxDepth: num(after, 'greatestdepth') || Math.max(0, ...samples.map(s => s.depth)),
+        maxDepth,
         minTempK: temps.length ? Math.min(...temps) : null,
         tankBeginBar: tankBegin != null ? tankBegin / 1e5 : null,
         tankEndBar: tankEnd != null ? tankEnd / 1e5 : null,
@@ -278,7 +292,7 @@
      into dive pieces. onProgress(done, total) is optional. */
   async function readDiveFiles(files, opts) {
     const o = opts || {};
-    const result = { dives: [], bad: [], other: 0, apnea: 0, files: 0, zip64: [], noStart: 0, noTime: 0 };
+    const result = { dives: [], bad: [], other: 0, apnea: 0, files: 0, zip64: [], noStart: 0, noTime: 0, badValues: 0 };
     const queue = files.map(f => ({ name: f.name, blob: f }));
     let done = 0;
     const lower = n => n.toLowerCase();
@@ -300,7 +314,10 @@
           result.dives.push(...parseUDDF(new TextDecoder().decode(bytes), o.DOMParser, it.name, result));
         } else {
           const r = parseFIT(bytes, it.name);
-          if (r.kind === 'dive') result.dives.push(...r.dives);
+          if (r.kind === 'dive') r.dives.forEach(d => {
+            if (d.maxDepth > 0 && d.maxDepth <= MAX_DEPTH_M && d.duration > 0 && d.duration <= MAX_DURATION_SEC) result.dives.push(d);
+            else result.badValues++;
+          });
           else if (r.kind === 'apnea') result.apnea++;
           else result.other++;
         }
@@ -318,6 +335,15 @@
     const seen = new Map();
     rawDives.forEach(d => { if (!seen.has(d.start.epoch)) seen.set(d.start.epoch, d); });
     return Array.from(seen.values()).sort((a, b) => a.start.epoch - b.start.epoch);
+  }
+
+  /* Could dive i be the same dive as dive i-1? Only when it starts within a few hours
+     of the last one ending; a dive the next morning is never a continuation. */
+  const JOIN_MAX_GAP_SEC = 3 * 3600;
+  function canJoin(dives, i) {
+    if (i <= 0 || i >= dives.length) return false;
+    const gap = dives[i].start.epoch - dives[i - 1].end;
+    return gap >= -60 && gap <= JOIN_MAX_GAP_SEC;
   }
 
   /* For each dive, should it be joined to the one before it? Returns booleans. */
@@ -478,7 +504,7 @@
     v = (v || '').trim();
     let m;
     if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v))) return { y: +m[1], mo: +m[2], d: +m[3] };
-    if ((m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/.exec(v))) { let y = +m[3]; if (y < 100) y += 2000; return { y, mo: +m[1], d: +m[2] }; }
+    if ((m = /^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/.exec(v))) { let y = +m[3]; if (y < 100) y += 2000; return { y, mo: +m[1], d: +m[2], a: +m[1], b: +m[2], numeric: true }; }
     if ((m = /^([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})/.exec(v)) && MONTH[m[1].slice(0, 3).toLowerCase()])
       return { y: +m[3], mo: MONTH[m[1].slice(0, 3).toLowerCase()], d: +m[2] };
     if ((m = /^(\d{1,2})\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})/.exec(v)) && MONTH[m[2].slice(0, 3).toLowerCase()])
@@ -498,8 +524,35 @@
 
   /* Read pasted or saved paper-log rows: CSV, tab-separated (copied from a chat or
      spreadsheet) or a Markdown table. Returns { rows, unknownHeaders }. */
+  // A depth cell in feet, whatever unit the diver wrote ("62ft", "18 meters", "-30 m").
+  function depthToFt(v, headerIsMeters) {
+    const n = numText(v);
+    if (n == null) return null;
+    const t = String(v).toLowerCase();
+    const feet = /\d\s*(ft|feet|foot|')/.test(t);
+    const meters = /\d\s*(m\b|m$|meter|metre|mtr)/.test(t);
+    return (meters || (headerIsMeters && !feet)) ? n * 3.28084 : n;
+  }
+  // Day-first (14/6/2026) or month-first (6/14/2026)? Decided once for the whole paste.
+  function settleDates(rows) {
+    const nums = rows.map(r => r.dateObj).filter(x => x && x.numeric);
+    const dayFirst = nums.some(x => x.a > 12 && x.b <= 12) && !nums.some(x => x.b > 12 && x.a <= 12);
+    const decided = dayFirst || nums.some(x => x.b > 12);
+    rows.forEach(r => {
+      const x = r.dateObj;
+      if (!x) return;
+      if (x.numeric && dayFirst) { x.mo = x.b; x.d = x.a; }
+      if (!validDate(x.y, x.mo, x.d)) { r.issues.push(`Date "${r.date}" isn't a real date`); r.dateObj = null; return; }
+      if (x.numeric && !decided && x.a !== x.b)
+        r.issues.push(`Date "${r.date}" could be ${MONTH_NAMES[x.a - 1]} ${x.b} or ${MONTH_NAMES[x.b - 1]} ${x.a}; DiveFolk read it as ${MONTH_NAMES[x.mo - 1]} ${x.d}`);
+      if (Date.UTC(x.y, x.mo - 1, x.d) > Date.now() + 86400000) r.issues.push(`Date "${r.date}" is in the future`);
+    });
+  }
+  const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
   function parsePaperLog(text) {
-    let lines = String(text || '').replace(/\r/g, '').split('\n').map(l => l.trim()).filter(Boolean);
+    // Keep tabs: a row that starts with an empty cell must keep its leading tab.
+    let lines = String(text || '').replace(/\r/g, '').split('\n').map(l => l.replace(/^ +| +$/g, '')).filter(l => l.trim());
     lines = lines.filter(l => !/^```/.test(l) && !/^\|?\s*:?-{3,}/.test(l));
     if (!lines.length) return { rows: [], unknownHeaders: [] };
     const md = lines[0].startsWith('|');
@@ -507,16 +560,28 @@
     const split = l => { let c = splitCSVLine(l, delim); if (md) c = c.slice(1, c[c.length - 1] === '' ? -1 : undefined); return c; };
     const head = split(lines[0]);
     const keys = head.map(headerKey);
+    const depthCol = keys.indexOf('depthFt');
+    const depthHeaderMeters = depthCol >= 0 && /\(m\)|\bm\b|meter|metre/i.test(head[depthCol]) && !/ft|feet/i.test(head[depthCol]);
     const unknownHeaders = head.filter((h, i) => h && !keys[i]);
     const rows = lines.slice(1).map(l => {
       const c = split(l), r = {};
       keys.forEach((k, i) => { if (k && c[i] != null && c[i] !== '' && r[k] == null) r[k] = c[i]; });
+      r.issues = [];
       r.dateObj = parseDateText(r.date);
+      if (r.date && !r.dateObj) r.issues.push(`Date "${r.date}" couldn't be read`);
       r.timeInMin = parseTimeText(r.timeIn);
-      r.depthNum = numText(r.depthFt);
+      if (r.timeIn && r.timeInMin == null) r.issues.push(`Time "${r.timeIn}" couldn't be read`);
+      r.depthNum = depthToFt(r.depthFt, depthHeaderMeters);
+      if (r.depthNum != null && (r.depthNum <= 0 || r.depthNum > 350)) {
+        r.issues.push(`Depth "${r.depthFt}" looks wrong`); r.depthNum = null;
+      }
       r.minutesNum = numText(r.minutes);
+      if (r.minutesNum != null && (r.minutesNum <= 0 || r.minutesNum > 240)) {
+        r.issues.push(`Bottom time "${r.minutes}" looks wrong`); r.minutesNum = null;
+      }
       return r;
-    }).filter(r => Object.keys(r).some(k => !/Obj|Num|Min$/.test(k) && r[k]));
+    }).filter(r => Object.keys(r).some(k => !/Obj|Num|Min$|^issues$/.test(k) && r[k]));
+    settleDates(rows);
     return { rows, unknownHeaders };
   }
 
@@ -556,6 +621,7 @@
       const l = link[di], flags = [];
       if (!l) { pairs.push({ dive: d, paper: null, flags: ['Computer dive with no paper entry'] }); return; }
       const p = paperRows[l.pi];
+      flags.push(...(p.issues || []));
       if (l.dt != null && l.dt >= 45) {
         const hrs = Math.round(((p.timeInMin) - (d.start.h * 60 + d.start.mi)) / 60);
         flags.push(hrs ? `Paper time is ${Math.abs(hrs)} h ${hrs > 0 ? 'later' : 'earlier'}; try Clock fix ${hrs > 0 ? '+' : ''}${hrs} h` : 'Start times differ');
@@ -569,7 +635,12 @@
       pairs.push({ dive: d, paper: p, flags });
     });
     paperRows.forEach((p, pi) => {
-      if (!used.has(pi)) pairs.push({ dive: null, paper: p, flags: [p.dateObj ? 'Paper entry with no computer dive' : 'Paper entry has no readable date'] });
+      if (used.has(pi)) return;
+      const flags = (p.issues || []).slice();
+      const dateIssue = flags.some(f => f.startsWith('Date'));
+      if (!p.dateObj && !dateIssue) flags.push('Paper entry has no readable date');
+      else if (p.dateObj && logged.length) flags.push('Paper entry with no computer dive');
+      pairs.push({ dive: null, paper: p, flags });
     });
     const sortKey = x => x.dive ? x.dive.start.epoch : (x.paper.dateObj ? Date.UTC(x.paper.dateObj.y, x.paper.dateObj.mo - 1, x.paper.dateObj.d) / 1000 + (x.paper.timeInMin || 0) * 60 : Infinity);
     return pairs.sort((a, b) => sortKey(a) - sortKey(b));
@@ -589,7 +660,7 @@
         d ? fmtTime(d.start.h * 60 + d.start.mi) : (p.timeIn || ''),
         d ? fmtTime(d.endTime.h * 60 + d.endTime.mi) : (p.timeOut || ''),
         d ? Math.round(d.duration / 60) : (p.minutes || ''),
-        d ? Math.round(d.maxDepth * 3.28084) : (p.depthFt || ''),
+        d ? Math.round(d.maxDepth * 3.28084) : (p.depthNum != null ? Math.round(p.depthNum) : (p.depthFt || '')),
         p.site || '', p.location || '', p.country || '', p.buddy || '',
         d && d.minTempK != null ? Math.round((d.minTempK - 273.15) * 9 / 5 + 32) : (p.tempF || ''),
         p.visFt || '',
@@ -603,7 +674,7 @@
     return [head, ...rows].map(row => row.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n') + '\n';
   }
 
-  const api = { parsePaperLog, matchPaper, toMergedCSV, PAPER_COLS, parseUDDF, parseFIT, readFIT, zipEntries, readDiveFiles, normalize, suggestSplits, mergeDives, toDL7, toCSV };
+  const api = { canJoin, parsePaperLog, matchPaper, toMergedCSV, PAPER_COLS, parseUDDF, parseFIT, readFIT, zipEntries, readDiveFiles, normalize, suggestSplits, mergeDives, toDL7, toCSV };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DivefolkCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -181,6 +181,9 @@ p { margin: 0; max-width: 65ch; }
 .stat { background: var(--band); border-radius: 12px; padding: 10px 16px; min-width: 150px; }
 .stat b { display: block; font: 700 1.6rem/1.1 var(--display); font-variant-numeric: tabular-nums; }
 .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+/* Grid children default to their content's width; let wide tables scroll inside the card instead of widening the page. */
+.card > * { min-width: 0; }
+td.wrapcell { white-space: normal; min-width: 14rem; }
 table { width: 100%; border-collapse: collapse; font-size: 1rem; }
 th, td { padding: 10px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
 th { font: 600 0.78rem/1.2 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); background: var(--band); }

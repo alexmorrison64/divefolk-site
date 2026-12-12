@@ -19,7 +19,7 @@
 <link rel="icon" href="img/favicon-64.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/atkinson-hyperlegible-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/bricolage-grotesque-normal-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="fonts.css?v=6c5af315">
-<link rel="stylesheet" href="site.css?v=42836453">
+<link rel="stylesheet" href="site.css?v=d5cd4e35">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "DiveFolk", "item": "https://divefolk.com/"}, {"@type": "ListItem", "position": 2, "name": "Free dive log cleanup tool: join split dives, fix times", "item": "https://divefolk.com/logbook.html"}]}</script>
 
 </head>
@@ -97,16 +97,17 @@
     <details>
       <summary><strong>What do these columns mean?</strong></summary>
       <dl class="legend" style="margin-top:12px">
-        <dt>Same dive</dt><dd>DiveFolk joins pieces your computer split apart, such as a quick trip to the surface or a false start. Untick it to keep them as separate dives.</dd>
+        <dt>Same dive</dt><dd>DiveFolk joins pieces your computer split apart, such as a quick trip to the surface or a false start. Untick it to keep them as separate dives. The box only shows when a piece starts within 3 hours of the one before it.</dd>
         <dt>Use piece</dt><dd>Untick to leave one piece out, for example a training exercise before the real dive.</dd>
         <dt>Log it</dt><dd>Untick to skip a dive, such as a pool session.</dd>
         <dt>Clock fix</dt><dd>If your computer was on the wrong time zone, move the dive by whole hours.</dd>
       </dl>
     </details>
-    <label>First dive number <input type="number" id="startnum" value="1" min="1"></label>
+    <label>First dive number <input type="number" id="startnum" value="1" min="1" step="1" inputmode="numeric"></label>
+    <p class="small warn" id="startmsg" aria-live="polite" hidden>Dive numbers start at 1, so DiveFolk is using 1.</p>
     <div class="tablewrap"><table>
       <thead><tr>
-        <th>Log it</th><th>Dive #</th><th>Same dive</th><th>Use piece</th><th>Clock fix</th><th>Date</th><th>Start</th>
+        <th>Log it</th><th>Dive #</th><th>Date</th><th>Start</th><th>Same dive</th><th>Use piece</th><th>Clock fix</th>
         <th class="num">Minutes</th><th class="num">Max ft</th><th class="num">Min &deg;F</th>
         <th class="num">Start psi</th><th class="num">End psi</th><th>Computer #</th>
       </tr></thead>
@@ -165,7 +166,7 @@ Write dates as YYYY-MM-DD and times like 10:05 AM. Give me the result as one tab
         <thead><tr><th>Dive #</th><th>Date</th><th>From your computer</th><th>From your paper log</th><th>Please check</th></tr></thead>
         <tbody id="paperrows"></tbody>
       </table></div>
-      <p class="small muted">Computer data is used for times, depth, temperature and air. Your paper log is used for site, buddy, visibility, weights, suit and notes. Fix anything marked "Please check" with the Clock fix or Log it controls above, or in your spreadsheet after you download.</p>
+      <p class="small muted" id="paperhelp"></p>
       <div class="actions"><button class="btn" id="mergedcsv" type="button">Download my merged log (CSV)</button></div>
       <p class="small muted">The columns match the <a href="logbook.html#spreadsheet">DiveFolk dive log spreadsheet</a>, so you can paste the rows straight in.</p>
     </div>
@@ -225,7 +226,7 @@ Write dates as YYYY-MM-DD and times like 10:05 AM. Give me the result as one tab
   <p>DiveFolk is free and independent. It is not affiliated with PADI, DAN, Shearwater or any dive computer maker; their names are used only to say what DiveFolk works with.</p>
   <p>&copy; 2026 DiveFolk</p>
 </div></footer>
-<script src="core.js?v=ccffd71d"></script>
+<script src="core.js?v=6c508680"></script>
 <script>
 // A link to a closed "How to" section opens it, so the steps are visible right away
 (function () {
@@ -270,15 +271,16 @@ Write dates as YYYY-MM-DD and times like 10:05 AM. Give me the result as one tab
     const notes = [];
     if (r.other) notes.push(`skipped ${plural(r.other, 'activity', 'activities')} that ${r.other === 1 ? "wasn't a dive" : "weren't dives"}`);
     if (r.apnea) notes.push(`skipped ${plural(r.apnea, 'freediving session')} (not supported yet)`);
-    if (r.noStart) notes.push(`skipped ${plural(r.noStart, 'dive')} with no date in the file`);
+    if (r.noStart) notes.push(`skipped ${plural(r.noStart, 'dive')} with no readable date or time in the file`);
+    if (r.badValues) notes.push(`skipped ${plural(r.badValues, 'dive')} with an impossible depth or length, which usually means a damaged file`);
     const msg = label ? `${label} ${plural(dives.length, 'dive piece')}.`
       : `Added ${plural(added, 'dive piece')}${notes.length ? '; ' + notes.join(', ') : ''}.`;
     $('loadmsg').innerHTML = esc(msg) +
       (r.noTime ? ` <span class="warn">${plural(r.noTime, 'dive')} had a date but no start time, so ${r.noTime === 1 ? 'it shows' : 'they show'} at midnight. Fix the time in your spreadsheet after you download.</span>` : '') +
       (r.dives.some(d => d.timeIsUTC) ? ' <span class="warn">Some Garmin dives had no local time saved, so they show in UTC. Use Clock fix if a time looks wrong.</span>' : '') +
-      (r.bad.length ? ` <span class="warn">Could not read: ${esc(r.bad.slice(0, 5).join(', '))}${r.bad.length > 5 ? ' and others' : ''}.</span>` : '') +
+      (r.bad.length ? ` <span class="warn">Could not read: ${esc(r.bad.slice(0, 5).join(', '))}${r.bad.length > 5 ? ' and others' : ''}. Use the original file your dive computer or app exported, without opening or saving it in another program first. <a href="#howto">How to get your dive files</a>.</span>` : '') +
       (r.zip64.length ? ' <span class="warn">That zip is too large to open here. Unzip it and drop the UploadedFiles zips inside instead.</span>' : '') +
-      (!added && !r.bad.length && !label ? ' <span class="warn">No dives found in those files.</span>' : '');
+      (!added && !r.bad.length && !label ? ' <span class="warn">No dives found in those files. <a href="#howto">How to get your dive files</a>.</span>' : '');
     render();
   }
 
@@ -287,7 +289,7 @@ Write dates as YYYY-MM-DD and times like 10:05 AM. Give me the result as one tab
   function logged() {
     const all = C.mergeDives(dives, join, { drop: dropPiece, shiftHours: shift });
     const keep = all.filter(d => include[d.headIndex]);
-    const start = Math.max(1, parseInt($('startnum').value, 10) || 1);
+    const start = Math.max(1, Math.floor(Number($('startnum').value)) || 1);
     keep.forEach((d, k) => d.logNumber = start + k);
     return keep;
   }
@@ -308,10 +310,10 @@ Write dates as YYYY-MM-DD and times like 10:05 AM. Give me the result as one tab
       return `<tr class="${head ? '' : 'part'} ${on ? '' : 'off'}">
         <td>${head ? `<input type="checkbox" aria-label="Log dive" data-inc="${i}" ${include[i] ? 'checked' : ''}>` : ''}</td>
         <td>${head && nums[i] ? nums[i] : ''}</td>
-        <td class="first">${i > 0 ? `<input type="checkbox" aria-label="Same dive as the one above" data-join="${i}" ${join[i] ? 'checked' : ''}>` : ''}</td>
+        <td class="nowrap">${MONTHS[t.mo - 1]} ${t.d}, ${t.y}</td><td class="nowrap">${hr12(t.h, t.mi)}</td>
+        <td class="first">${C.canJoin(dives, i) ? `<input type="checkbox" aria-label="Same dive as the one above" data-join="${i}" ${join[i] ? 'checked' : ''}>` : ''}</td>
         <td>${size[g[i]] > 1 ? `<input type="checkbox" aria-label="Use this piece" data-use="${i}" ${dropPiece[i] ? '' : 'checked'}>` : ''}</td>
         <td>${head ? `<select aria-label="Clock fix" data-shift="${i}">${fixOpts(shift[i] || 0)}</select>` : ''}</td>
-        <td>${MONTHS[t.mo - 1]} ${t.d}, ${t.y}</td><td>${hr12(t.h, t.mi)}</td>
         <td class="num">${Math.round(d.duration / 60)}</td><td class="num">${ft(d.maxDepth)}</td>
         <td class="num">${fahr(d.minTempK)}</td><td class="num">${psi(d.tankBeginBar)}</td><td class="num">${psi(d.tankEndBar)}</td>
         <td>${d.computerNumber ?? ''}${!head ? ' <span class="tag">joined</span>' : ''}</td></tr>`;
@@ -346,10 +348,13 @@ Write dates as YYYY-MM-DD and times like 10:05 AM. Give me the result as one tab
     const t = d => `${MONTHS[d.start.mo - 1]} ${d.start.d}, ${d.start.y}`;
     $('paperrows').innerHTML = pairs.map(({ dive: d, paper: p, flags }) => `<tr class="${flags.length ? 'flag' : ''}">
       <td>${esc((p && p.num) || (d && d.logNumber) || '')}</td>
-      <td>${d ? t(d) : esc((p && p.date) || '')}</td>
+      <td class="nowrap">${d ? t(d) : esc((p && p.date) || '')}</td>
       <td>${d ? `${hr12(d.start.h, d.start.mi)} &middot; ${ft(d.maxDepth)} ft &middot; ${Math.round(d.duration / 60)} min` : '<span class="muted">none</span>'}</td>
-      <td>${p ? esc([p.site, p.timeIn, p.depthFt ? p.depthFt + ' ft' : '', p.buddy].filter(Boolean).join(' · ')) : '<span class="muted">none</span>'}</td>
-      <td>${flags.length ? esc(flags.join('; ')) : '<span class="chip live">OK</span>'}</td></tr>`).join('');
+      <td>${p ? esc([p.site, p.timeIn, p.depthNum != null ? Math.round(p.depthNum) + ' ft' : (p.depthFt || ''), p.buddy].filter(Boolean).join(' · ')) : '<span class="muted">none</span>'}</td>
+      <td class="wrapcell">${flags.length ? esc(flags.join('; ')) : '<span class="chip live">OK</span>'}</td></tr>`).join('');
+    $('paperhelp').textContent = dives.length
+      ? 'Computer data is used for times, depth, temperature and air. Your paper log is used for site, buddy, visibility, weights, suit and notes. Fix anything marked "Please check" with the Clock fix or Log it controls in step 2, in the box above (then press Match again), or in your spreadsheet after you download.'
+      : 'Fix anything marked "Please check" in the box above and press Match again, or in your spreadsheet after you download. Add your computer files in step 1 to match them with these entries.';
     $('paperresult').hidden = false;
     $('papermsg').textContent = `Read ${plural(paper.rows.length, 'paper entry', 'paper entries')}.` + (paper.unknownHeaders.length ? ` Skipped columns DiveFolk doesn't use: ${paper.unknownHeaders.join(', ')}.` : '');
   }
@@ -370,7 +375,13 @@ Write dates as YYYY-MM-DD and times like 10:05 AM. Give me the result as one tab
     if (el.dataset.join) { const i = +el.dataset.join; join[i] = el.checked; if (!el.checked) include[i] = include[groups()[i - 1]]; }
     render();
   });
-  $('startnum').addEventListener('input', render);
+  $('startnum').addEventListener('input', () => {
+    const v = $('startnum').value.trim(), n = Number(v);
+    const ok = v === '' || (Number.isInteger(n) && n >= 1);
+    $('startmsg').hidden = ok;
+    if (!ok) $('startmsg').textContent = n >= 1 ? `Dive numbers are whole numbers, so DiveFolk is using ${Math.floor(n)}.` : 'Dive numbers start at 1, so DiveFolk is using 1.';
+    render();
+  });
   $('file').addEventListener('change', e => load(Array.from(e.target.files)));
   $('sample').addEventListener('click', async () => {
     try {
@@ -378,6 +389,10 @@ Write dates as YYYY-MM-DD and times like 10:05 AM. Give me the result as one tab
       dives = [];
       await load([new File([text], 'example-dives.uddf')], 'Loaded example dives:');
     } catch (e) { $('loadmsg').textContent = 'The example dives could not be loaded.'; }
+  });
+  // Everything lives in this window, so warn before a reload or a closed tab loses it.
+  window.addEventListener('beforeunload', e => {
+    if (dives.length || $('papertext').value.trim()) { e.preventDefault(); e.returnValue = ''; }
   });
   const drop = $('drop');
   ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
