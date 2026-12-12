@@ -19,7 +19,7 @@
 <link rel="icon" href="img/favicon-64.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/atkinson-hyperlegible-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/bricolage-grotesque-normal-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="fonts.css?v=6c5af315">
-<link rel="stylesheet" href="site.css?v=d5cd4e35">
+<link rel="stylesheet" href="site.css?v=fdde131a">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "DiveFolk", "item": "https://divefolk.com/"}, {"@type": "ListItem", "position": 2, "name": "AI prompts for scuba divers: trips, gear and skills", "item": "https://divefolk.com/ai.html"}]}</script>
 
 </head>
@@ -40,7 +40,7 @@
   <div>
     <p class="eyebrow">DiveFolk AI</p>
     <h1>A diver's guide to AI</h1>
-    <p class="lede">Most of us are already asking AI about diving. Here's how to get better answers, plus 21 fill-in-the-blank prompts for trips, gear, skills, health questions, your logbook and marine life.</p>
+    <p class="lede">Most of us are already asking AI about diving. Here's how to get better answers, plus 23 fill-in-the-blank prompts for trips, gear, skills, health questions, your logbook and marine life.</p>
     <p class="note-safety small">AI can be wrong. Never let it replace your training, your dive computer or your dive plan. For anything about health or safety, check with your instructor, your doctor or DAN.</p>
   </div>
   <img src="img/turtle-ai.png" alt="" width="556" height="318">
@@ -87,9 +87,7 @@ Don&#x27;t diagnose me. Help me write a short, clear summary and a list of quest
 <section class="ptopic" id="logbook"><h2 id="your-logbook-and-dive-data">Your logbook and dive data</h2><article class="prompt-card" data-template="I&#x27;m attaching photos of my paper dive logbook. For each logged dive, make one row. Start with a header row using exactly these column names, in this order:
 Dive #, Date, Time in, Time out, Bottom time (min), Max depth (ft), Dive site, Location, Country, Buddy, Water temp at depth (°F), Visibility (ft), Start pressure (psi), End pressure (psi), Weight (lb), Exposure suit, Notes
 
-Write dates as YYYY-MM-DD and times like 10:05 AM. Give me the result as one table I can copy, or as a CSV file I can download. If something is hard to read, leave that cell blank and list it under &quot;Please check&quot; with the dive number. Don&#x27;t guess.
-
-Then paste the table into the DiveFolk Logbook (divefolk.com/logbook.html, &quot;Add your paper logbook&quot;) to match it with your dive computer dives." id="p15"><h3>Turn logbook photos into spreadsheet rows</h3></article><article class="prompt-card" data-template="Here are the voice notes I recorded after each dive on my trip to {{place|Destination|Cozumel, Mexico}}, from {{dates|Trip dates|December 6 to 10, 2026}}. They are transcripts, so expect some misheard words.
+Write dates as YYYY-MM-DD and times like 10:05 AM. Give me the result as one table I can copy, or as a CSV file I can download. If something is hard to read, leave that cell blank and list it under &quot;Please check&quot; with the dive number. Don&#x27;t guess." id="p15"><h3>Turn logbook photos into spreadsheet rows</h3><p class="small muted">When the AI gives you the table, paste it into the <a href="logbook.html#paper">DiveFolk Logbook</a> under "Add your paper logbook" to match it with your dive computer dives.</p></article><article class="prompt-card" data-template="Here are the voice notes I recorded after each dive on my trip to {{place|Destination|Cozumel, Mexico}}, from {{dates|Trip dates|December 6 to 10, 2026}}. They are transcripts, so expect some misheard words.
 
 {{notes|Paste all your transcripts, in dive order|Dive 1, Sunday, Palancar Gardens. About 80 feet of visibility, calm on top...}}
 
@@ -100,7 +98,7 @@ Write dates as YYYY-MM-DD and times like 10:05 AM. Use only what my notes say. I
 
 Then, under the table, write a short entry for each dive that I can copy into a paper logbook." id="p16"><h3>Turn my voice notes into log entries</h3></article><article class="prompt-card" data-template="Here is my dive log for {{year|Year|2026}}:
 
-{{log|Paste your dive log rows|(paste rows from your DiveFolk spreadsheet)}}
+{{log|Paste your dive log rows|(paste rows from your DiveFolk dive log spreadsheet or Logbook download)}}
 
 Give me a friendly year in review: total dives and hours underwater, deepest and longest dives, favorite sites, how my air use changed, and three goals for next year based on what you see." id="p17"><h3>My dive year in review</h3></article><article class="prompt-card" data-template="Using these log notes from my trip to {{place|Destination|Dominica}}:
 
@@ -119,7 +117,7 @@ When I ask diving questions, use this background. Show math when you calculate. 
 Cover these, in any order that feels natural: my certifications and roughly how many dives I have; where I usually dive and where I&#x27;d like to go; what I enjoy and what I don&#x27;t (boat or shore, warm or cold water, wrecks, reefs, walls, photography, group size); my gear, what I own, what I rent and what I want to replace; my goals for the next year; and anything I&#x27;m nervous about or want to get better at. Don&#x27;t ask for certification numbers or medical details. If I say stop, stop right away.
 
 When we&#x27;ve covered everything, or I say &quot;wrap up&quot;, read back a short summary. Then write it in this chat under the heading &quot;My diver profile&quot;, in plain sentences I can check later, and mark anything you weren&#x27;t sure you heard right." id="s1"></div></article>
-<article class="card"><h3>A logbook photo helper</h3><p>Turn the logbook photo prompt into a reusable helper, such as a Claude skill or a custom GPT, so you can drop in photos any time and get rows that match your DiveFolk spreadsheet.</p></article>
+<article class="card"><h3>A logbook photo helper</h3><p>Turn the logbook photo prompt into a reusable helper, such as a Claude skill or a custom GPT, so you can drop in photos any time and get rows that match the DiveFolk dive log spreadsheet and Logbook.</p></article>
 <article class="card"><h3>Gear service reminders</h3><p>Ask an assistant that connects to your calendar (or set them yourself) to add yearly reminders for regulator service and tank inspections, using the dates your dive shop recommends.</p></article>
 <article class="card"><h3>Trip countdown</h3><p>Before each trip, have your assistant set reminders for 4 weeks out (book, check certification cards and insurance), 1 week out (service and pack gear) and the day before (charge your computer, print documents).</p></article>
   </section>
