@@ -64,7 +64,7 @@
         var op = DATA.ops[t.op];
         cells += '<a class="tc-bar tc-tag ' + op.cls + (t.S < ws ? " cont" : "") + (t.E > we ? " more" : "") + (t.sold ? " sold" : "") +
           '" style="grid-column:' + (s + 1) + "/" + (e + 2) + ";grid-row:" + (l + 2) + '" href="' + esc(t.url) + '" rel="noopener" title="' +
-          esc(t.name + ", " + t.place + ", " + op.name + (t.sold ? ", sold out" : "")) + '">' + esc(t.name) + "</a>";
+          esc(t.name + ", " + t.place + ", " + op.name + (t.sold ? ", sold out" : "")) + '">' + esc(t.name) + '<span class="tc-barop"> &middot; ' + esc(op.name) + "</span></a>";
       });
       h += '<div class="tc-week">' + cells + "</div>";
       d += 7 * DAY;

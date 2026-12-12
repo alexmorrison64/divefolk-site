@@ -425,6 +425,9 @@ h2[id], .card[id] { scroll-margin-top: 16px; }
 .tc-bar { margin: 2px 3px; padding: 3px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; position: relative; z-index: 1; min-width: 0; }
 .tc-bar.cont { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: 0; }
 .tc-bar.more { border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: 0; }
+.tc-barop { font-weight: 400; opacity: 0.85; }
+.tc-through a.tc-tag { text-decoration: none; }
+.tc-through a.tc-tag:hover { text-decoration: underline; }
 .tc-bar.sold { opacity: 0.55; text-decoration: line-through; }
 .tc-none { padding: 24px; text-align: center; }
 .tc-month { margin-top: 24px; content-visibility: auto; contain-intrinsic-size: auto 1400px; }
