@@ -18,6 +18,8 @@
     }
     return prev[b.length];
   }
+  // Small common words are never a useful correction ("teen" is not "then")
+  const STOP = new Set('the then than that this these those been with from have were when what they them there their your into also just only some more most very here where which while will would could should about after before over under each other such them then'.split(' '));
   window.dfNorm = norm;
   window.dfSuggest = function (term, counts) {
     const typed = String(term).trim().split(/\s+/).filter(Boolean);
@@ -26,12 +28,16 @@
     const keepCase = (i, w) => /^[A-Z]/.test(typed[i]) ? w.charAt(0).toUpperCase() + w.slice(1) : w;
     const fixed = words.map((w, i) => {
       if (w.length < 3 || counts[w] || /\d/.test(w)) return typed[i];
-      const max = w.length <= 4 ? 1 : 2;
-      let best = null, bestD = max + 1, bestN = 0;
+      // Typos rarely change the first letter or the length by more than one, so "teen" never becomes "been"
+      const max = w.length >= 8 ? 2 : 1;
+      const pre = c => { let k = 0; while (k < c.length && k < w.length && c[k] === w[k]) k++; return k; };
+      let best = null, bestD = max + 1, bestP = -1, bestN = 0;
       for (const c in counts) {
-        if (Math.abs(c.length - w.length) > max) continue;
+        if (STOP.has(c) || c[0] !== w[0] || Math.abs(c.length - w.length) > 1 || (w.length <= 4 && c.length < w.length)) continue;
         const d = dist(w, c, max);
-        if (d < bestD || (d === bestD && counts[c] > bestN)) { best = c; bestD = d; bestN = counts[c]; }
+        if (d > max) continue;
+        const p = pre(c);
+        if (d < bestD || (d === bestD && (p > bestP || (p === bestP && counts[c] > bestN)))) { best = c; bestD = d; bestP = p; bestN = counts[c]; }
       }
       if (best && bestD <= max) { changed = true; return keepCase(i, best); }
       return typed[i];

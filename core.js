@@ -467,24 +467,27 @@
   const PAPER_KEYS = ['num', 'date', 'timeIn', 'timeOut', 'minutes', 'depthFt', 'site', 'location',
     'country', 'buddy', 'tempF', 'visFt', 'startPsi', 'endPsi', 'weightLb', 'suit', 'notes'];
   function headerKey(h) {
-    const x = h.toLowerCase().replace(/[^a-z#°]+/g, ' ').trim();
+    const x = h.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z#°]+/g, ' ').trim();
     if (/^(dive )?(#|no|num|number)\b|^dive #/.test(x) || x === 'dive' || x === '#') return 'num';
-    if (/\bdate\b/.test(x)) return 'date';
+    if (/^(mergulho|buceo|inmersion)( #| n| no| num| numero)?$/.test(x)) return 'num';
+    if (/\b(date|data|fecha)\b/.test(x)) return 'date';
     if (/time in|start time|entry time|^start$|^in$|^time$/.test(x)) return 'timeIn';
     if (/time out|end time|exit time|^out$/.test(x)) return 'timeOut';
-    if (/bottom time|minutes|duration|dive time/.test(x)) return 'minutes';
-    if (/depth/.test(x)) return 'depthFt';
+    if (/bottom time|minutes|duration|dive time|tempo de fundo|tempo de mergulho|^tempo\b|duracao|tiempo de fondo|minutos/.test(x)) return 'minutes';
+    if (/depth|profundidade|profundidad/.test(x)) return 'depthFt';
     if (/site/.test(x)) return 'site';
     if (/location|town|region/.test(x)) return 'location';
     if (/country/.test(x)) return 'country';
-    if (/buddy|partner/.test(x)) return 'buddy';
+    if (/buddy|partner|dupla|parceir|companer/.test(x)) return 'buddy';
+    if (/start (pressure|psi|bar)|pressure in|air in|psi in|start psi|bar in|pressao inicial|presion inicial/.test(x)) return 'startPsi';
+    if (/end (pressure|psi|bar)|pressure out|air out|psi out|end psi|bar out|pressao final|presion final/.test(x)) return 'endPsi';
     if (/temp/.test(x)) return 'tempF';
     if (/vis/.test(x)) return 'visFt';
     if (/start (pressure|psi|bar)|pressure in|air in|psi in|start psi/.test(x)) return 'startPsi';
     if (/end (pressure|psi|bar)|pressure out|air out|psi out|end psi/.test(x)) return 'endPsi';
-    if (/weight|lead/.test(x)) return 'weightLb';
-    if (/suit|exposure|wetsuit/.test(x)) return 'suit';
-    if (/note|comment/.test(x)) return 'notes';
+    if (/weight|lead|peso|lastro|lastre/.test(x)) return 'weightLb';
+    if (/suit|exposure|wetsuit|roupa|traje/.test(x)) return 'suit';
+    if (/note|comment|notas|observa/.test(x)) return 'notes';
     return null;
   }
   function splitCSVLine(line, delim) {
@@ -513,7 +516,8 @@
   }
   function parseTimeText(v) {
     v = (v || '').trim().toLowerCase();
-    const m = /^(\d{1,2})(?::?(\d{2}))?\s*(am|pm|a|p)?/.exec(v);
+    const m = /^(\d{1,2})(?:[:.h]?(\d{2}))?\s*(am|pm|a|p|h)?/.exec(v);
+    if (m && m[3] === 'h') m[3] = undefined;
     if (!m || (!m[2] && !m[3])) return null;
     let h = +m[1]; const mi = +(m[2] || 0);
     if (m[3] && m[3][0] === 'p' && h < 12) h += 12;
@@ -530,7 +534,7 @@
     if (n == null) return null;
     const t = String(v).toLowerCase();
     const feet = /\d\s*(ft|feet|foot|')/.test(t);
-    const meters = /\d\s*(m\b|m$|meter|metre|mtr)/.test(t);
+    const meters = /\d\s*(m\b|m$|meter|metre|metro|mtr|mts)/.test(t);
     return (meters || (headerIsMeters && !feet)) ? n * 3.28084 : n;
   }
   // Day-first (14/6/2026) or month-first (6/14/2026)? Decided once for the whole paste.
@@ -561,7 +565,16 @@
     const head = split(lines[0]);
     const keys = head.map(headerKey);
     const depthCol = keys.indexOf('depthFt');
-    const depthHeaderMeters = depthCol >= 0 && /\(m\)|\bm\b|meter|metre/i.test(head[depthCol]) && !/ft|feet/i.test(head[depthCol]);
+    const depthHeaderMeters = depthCol >= 0 && /\(m\)|\bm\b|meter|metre|metro|profundidad/i.test(head[depthCol]) && !/ft|feet/i.test(head[depthCol]);
+    // Units written in a header, e.g. "Temp (°C)", "Start (bar)", "Weight kg", "Vis (m)".
+    const headUnit = (k, re) => { const i = keys.indexOf(k); return i >= 0 && re.test(head[i]); };
+    const hdr = {
+      tempC: headUnit('tempF', /°\s*c\b|\(c\)|celsius|\bc\)?$|temperatura/i) && !headUnit('tempF', /°\s*f|fahrenheit|\(f\)/i),
+      visM: headUnit('visFt', /\(m\)|\bm\b|meter|metre|metro/i) && !headUnit('visFt', /ft|feet/i),
+      startBar: headUnit('startPsi', /bar/i) && !headUnit('startPsi', /psi/i),
+      endBar: headUnit('endPsi', /bar/i) && !headUnit('endPsi', /psi/i),
+      kg: headUnit('weightLb', /kg|kilo|peso|lastro|lastre/i) && !headUnit('weightLb', /lb|pound/i),
+    };
     const unknownHeaders = head.filter((h, i) => h && !keys[i]);
     const rows = lines.slice(1).map(l => {
       const c = split(l), r = {};
@@ -575,7 +588,24 @@
       if (r.depthNum != null && (r.depthNum <= 0 || r.depthNum > 350)) {
         r.issues.push(`Depth "${r.depthFt}" looks wrong`); r.depthNum = null;
       }
-      r.minutesNum = numText(r.minutes);
+      const hm = /^(\d{1,2}):(\d{2})$/.exec(String(r.minutes || '').trim());
+      r.minutesNum = hm ? (+hm[1]) * 60 + (+hm[2]) : numText(r.minutes);
+      if (hm && r.minutesNum) r.minutes = String(r.minutesNum);
+      if (delim === ',' && !md && c.length > head.length && c.slice(head.length).some(v => v !== ''))
+        r.issues.push('This row has more cells than the header; a comma used as a decimal point (like 18,5) may have split a number');
+      // Convert metric values to the feet, °F, psi and lb columns, from the header or the cell's own unit.
+      const conv = (key, isMetric, test, f, dp) => {
+        if (r[key] == null) return;
+        const n = numText(r[key]);
+        if (n == null) return;
+        const cellMetric = test.test(String(r[key]).toLowerCase());
+        if (isMetric || cellMetric) { const v = f(n); r[key] = String(dp ? Math.round(v * 10) / 10 : Math.round(v)); }
+      };
+      conv('tempF', hdr.tempC, /\d\s*(°\s*c\b|c$|celsius)/, n => n * 9 / 5 + 32);
+      conv('visFt', hdr.visM, /\d\s*(m\b|m$|meter|metre|metro|mts)/, n => n * 3.28084);
+      conv('startPsi', hdr.startBar, /\d\s*bar/, n => n * 14.5038);
+      conv('endPsi', hdr.endBar, /\d\s*bar/, n => n * 14.5038);
+      conv('weightLb', hdr.kg, /\d\s*(kg|kilo)/, n => n * 2.20462);
       if (r.minutesNum != null && (r.minutesNum <= 0 || r.minutesNum > 240)) {
         r.issues.push(`Bottom time "${r.minutes}" looks wrong`); r.minutesNum = null;
       }

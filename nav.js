@@ -21,18 +21,30 @@
   var q = document.getElementById('hs-q'), list = document.getElementById('hs-list'), index = null, sel = -1;
   if (!q) return;
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var norm = function (s) { return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+  // Words match from their start, so "old" finds "older" but not "cold"
+  var norm = function (s) { return ' ' + String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' '; };
+  var has = function (s, w) { return s.indexOf(' ' + w) >= 0; };
+  var loading = null;
+  function load() {
+    if (!loading) loading = fetch('search-index.json').then(function (r) { return r.json(); }).then(function (d) {
+      d.forEach(function (e) { e._t = norm(e.t); e._x = norm(e.x); e._p = norm(e.p); }); index = d; return d;
+    }).catch(function () { loading = null; return null; });
+    return loading;
+  }
+  q.form.addEventListener('submit', function (e) { if (!q.value.trim()) { e.preventDefault(); q.value = ''; q.focus(); } });
   function hideList() { if (list) { list.hidden = true; sel = -1; } }
   async function run() {
     var term = q.value.trim();
     if (term.length < 2) return hideList();
-    if (!index) { try { index = await (await fetch('search-index.json')).json(); } catch (e) { return hideList(); } }
-    var words = norm(term).split(/\s+/).filter(function (w) { return w.length > 1; });
+    if (!index && !(await load())) return hideList();
+    if (q.value.trim() !== term) return;
+    var words = norm(term).trim().split(' ').filter(function (w) { return w.length > 1; });
+    if (!words.length) return hideList();
     var best = {};
     index.forEach(function (e) {
-      var t = norm(e.t), x = norm(e.x), p = norm(e.p), score = 0;
+      var t = e._t, x = e._x, p = e._p, score = 0;
       for (var i = 0; i < words.length; i++) {
-        var w = words[i], inT = t.includes(w), inX = x.includes(w), inP = p.includes(w);
+        var w = words[i], inT = has(t, w), inX = has(x, w), inP = has(p, w);
         if (!inT && !inX && !inP) return;
         score += (inT ? 10 : 0) + (inP ? 3 : 0) + (inX ? 1 : 0);
       }

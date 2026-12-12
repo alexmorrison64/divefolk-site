@@ -306,7 +306,7 @@ input[type=number] { width: 90px; }
 /* Logbook: start here + paper merge */
 .startsteps { list-style: none; counter-reset: st; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .startsteps li { counter-increment: st; display: grid; gap: 4px; align-content: start; min-width: 0; padding-left: 44px; position: relative; }
-.startsteps li::before { content: counter(st); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--ocean); color: #fff; font: 800 1rem/32px var(--display); text-align: center; }
+.startsteps li::before { content: counter(st); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; background: var(--ocean); color: var(--ocean-ink); font: 800 1rem/32px var(--display); text-align: center; }
 .startsteps li.opt::before { content: "+"; background: var(--kelp); }
 .startsteps span { color: var(--ink-soft); font-size: 0.95rem; }
 .steps-inline { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
@@ -360,7 +360,7 @@ input[type=number] { width: 90px; }
 
 /* "On this page" list on long pages */
 .onpage .wrap { padding-block: 0 18px; }
-.onpage details { border: 1px solid var(--line, #d6e2ea); border-radius: 12px; padding: 10px 14px; background: #fff; }
+.onpage details { border: 1px solid var(--line, #d6e2ea); border-radius: 12px; padding: 10px 14px; background: var(--surface); }
 .onpage summary { font-weight: 700; cursor: pointer; color: var(--ocean); }
 .onpage ul { margin: 10px 0 2px; padding-left: 20px; display: grid; gap: 6px; }
 @media (min-width: 900px) { .onpage ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; } }
