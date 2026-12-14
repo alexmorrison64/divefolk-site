@@ -1,4 +1,4 @@
-/* Tip Reef (tip-reef.html): every approved tip is a sea creature on the reef and a pin on the world map.
+/* Dive Tip Map (dive-tip-map.html): every approved tip is a pin on the world map. (The reef view was retired Dec 14, 2026.)
    Tips come from the JSON in #tipreef-data (built from tipreef_data.py). Gray map areas have no tips yet;
    the first approved tip in an area opens it. New tips go to hello@divefolk.com by email for review.
    Nothing is stored, tracked or loaded from anywhere else. */
@@ -69,63 +69,23 @@ function art(type, C) {
   return `<svg viewBox="0 0 96 96" aria-hidden="true"><ellipse cx="48" cy="90" rx="32" ry="6" fill="#6f7f86"/><path d="M48 88 L48 58 L32 40 L30 16 M48 58 L64 40 L68 14 M32 40 L16 30 L12 18 M64 40 L80 32 L86 20 M48 72 L35 62" fill="none" style="stroke:${C}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g style="fill:${L}"><circle cx="30" cy="15" r="5.5"/><circle cx="68" cy="13" r="5.5"/><circle cx="12" cy="17" r="5"/><circle cx="86" cy="19" r="5"/><circle cx="35" cy="62" r="4.5"/></g></svg>`;
 }
 const $ = id => document.getElementById("tr-" + id);
-const scene = $("scene"), scroller = $("scroll"), reef = $("reefin"), layer = $("layer"), sheet = $("sheet"), mapEl = $("map");
+const sheet = $("sheet"), mapEl = $("map");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fType = new Set(), fReg = new Set();
-let paused = false, sel = null, W = 0, H = 0, uid = 0, view = "reef";
+let sel = null, uid = 0;
 const shown = t => (!fType.size || fType.has(t.t)) && (!fReg.size || fReg.has(t.r));
 const find = id => tips.find(t => t.id === id);
 const goTo = (el, then) => { el.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "start"}); if (then) setTimeout(then, reduce ? 0 : 500); };
 
-/* reef */
-function make(t) {
-  const T = TYPES[t.t], b = document.createElement("button"); b.type = "button";
-  b.className = "cr " + T.c + (T.plant ? " plant" : " swim") + (t.pending ? " pending" : "");
-  b.style.setProperty("--rc", T.col);
-  b.innerHTML = `<span class="art">${art(T.c, T.col)}</span><span class="ctag"></span>`;
-  b.querySelector(".ctag").textContent = t.title;
-  b.setAttribute("aria-label", `${T.lab}, ${T.n}: ${t.title}, ${t.place}` + (t.pending ? ", waiting for review" : ""));
-  b.onclick = () => open(t.id);
-  b.onpointerenter = () => t.hover = true; b.onpointerleave = () => t.hover = false;
-  b.onfocus = () => t.hover = true; b.onblur = () => t.hover = false;
-  layer.appendChild(b); t.el = b; t.art = b.querySelector(".art");
-  makePin(t);
-}
-function layout() {
-  const vw = scroller.clientWidth; H = scene.clientHeight; if (!vw) return;
-  const pl = tips.filter(t => TYPES[t.t].plant), m = pl.length;
-  /* plants need about 84px each, so on a phone the reef is wider than the screen and scrolls sideways */
-  W = Math.max(vw, Math.ceil(m * (vw < 600 ? 66 : 84)) + 40);
-  reef.style.width = W + "px";
-  $("swipe").hidden = W <= vw + 4;
-  const sw = tips.filter(t => !TYPES[t.t].plant), n = sw.length || 1, top = 64, bot = Math.max(top + 80, H - 300), lane = (bot - top) / n;
-  sw.forEach((t, i) => { t.y0 = top + lane * i + lane / 2 - 30; if (t.dir == null) { t.dir = i % 2 ? -1 : 1; t.sp = 13 + (i * 7) % 11; } if (t.x == null) t.x = ((i * .41 + .07) % 1) * (W - 120); t.art.style.transform = t.dir < 0 ? "scaleX(-1)" : ""; });
-  pl.forEach((t, i) => {
-    const back = i % 2 === 1; t.el.classList.toggle("back", back); t.el.classList.toggle("front", !back);
-    t.el.style.bottom = (back ? Math.round(H * .17) : 14) + "px"; t.el.style.left = "0px";
-    const ew = t.el.offsetWidth || 90;
-    t.el.style.transform = `translateX(${Math.round(Math.max(4, Math.min(W - ew - 4, (i + .5) / m * W - ew / 2)))}px)`;
-  });
-}
-let last = performance.now();
-function loop(ts) {
-  const dt = Math.min(.05, (ts - last) / 1000); last = ts;
-  if (!document.hidden && view === "reef") for (const t of tips) {
-    if (TYPES[t.t].plant || !t.el) continue;
-    const w = t.el.offsetWidth;
-    if (!reduce && !paused && !t.hover && sel !== t.id) { t.x += t.dir * t.sp * dt; if (t.dir > 0 && t.x > W + 20) t.x = -w - 20; if (t.dir < 0 && t.x < -w - 20) t.x = W + 20; }
-    const y = t.y0 + (reduce ? 0 : Math.sin(ts / 1000 * .7 + t.ph) * 9);
-    t.el.style.transform = `translate3d(${t.x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
-  }
-  requestAnimationFrame(loop);
-}
+/* each tip becomes a pin on the map */
+function make(t) { makePin(t); }
 
 /* world map: equirectangular, 2000 x 789 world units, latitude 84 N to 58 S */
 const WX = lon => (lon + 180) / 360 * 2000, WY = lat => (84 - lat) * 2000 / 360, DEG = 2000 / 360;
 const NS = "http://www.w3.org/2000/svg";
 const M = {b: 1, k: 1, tx: 0, ty: 0, W: 0, H: 0, ready: false, dragged: false};
 const KMAX = () => 26 / M.b, kFill = () => Math.max(1, M.H / (789 * M.b));
-/* the land outline (tipreef-world.js, 265 KB) loads the first time someone opens the World map, not with the page */
+/* the land outline (tipreef-world.js, 265 KB) loads after the page, not with it */
 let worldAsked = false;
 function loadWorld() {
   if (worldAsked || window.DF_WORLD) return; worldAsked = true;
@@ -238,7 +198,7 @@ function placeDetail(s) {
   for (let i = n; i < cityPool.length; i++) cityPool[i].hidden = true;
 }
 function render() {
-  if (!M.ready || view !== "map") return; const s = M.b * M.k;
+  if (!M.ready) return; const s = M.b * M.k;
   $("world").setAttribute("transform", `translate(${M.tx.toFixed(1)} ${M.ty.toFixed(1)}) scale(${s.toFixed(5)})`);
   placePins(s); placeLabels(s); placeDetail(s);
   $("zout").disabled = M.k <= 1.001; $("zin").disabled = M.k >= KMAX() - .001;
@@ -320,7 +280,7 @@ function makePin(t) {
   tag.innerHTML = "<b></b><span class=\"pd\"></span><span class=\"pn\"></span>";
   tag.querySelector("b").textContent = t.title + (t.pending ? " (waiting for review)" : "");
   tag.querySelector(".pd").textContent = `${T.n}, ${t.place}`; tag.querySelector(".pn").textContent = note;
-  b.setAttribute("aria-label", `${T.lab}, ${T.n}: ${t.title}, ${t.place}`);
+  b.setAttribute("aria-label", `${T.n}: ${t.title}, ${t.place}`);
   b.onclick = () => { if (M.dragged) return; open(t.id); };
   (t.ll ? $("pins") : $("traypins")).appendChild(b); t.pin = b;
   $("tray").hidden = !$("traypins").children.length;
@@ -362,19 +322,11 @@ $("zin").onclick = () => { const c = center(); fly(M.k * 2, c[0], c[1]); };
 $("zout").onclick = () => { const c = center(); fly(M.k / 2, c[0], c[1]); };
 $("zall").onclick = () => fly(1, 1000, 394.5);
 $("mtog").onclick = () => { const open = $("mmore").hidden; $("mmore").hidden = !open; $("mtog").setAttribute("aria-expanded", open); };
-function setView(v) {
-  view = v; $("vreef").setAttribute("aria-pressed", v === "reef"); $("vmap").setAttribute("aria-pressed", v === "map");
-  scene.hidden = v !== "reef"; mapEl.hidden = v !== "map";
-  if (v === "map") { loadWorld(); mapSize(); render(); } else layout();
-  if (sel) open(sel);
-}
-$("vreef").onclick = () => setView("reef"); $("vmap").onclick = () => setView("map");
-
 /* filters and list */
 let regSig = "";
 function chips() {
   if (!$("ftype").querySelector(".kchip")) {
-    $("ftype").insertAdjacentHTML("beforeend", Object.entries(TYPES).map(([k, v]) => `<button type="button" class="kchip" data-k="${k}">${art(v.c, v.col)}${v.lab}: ${v.n}</button>`).join(""));
+    $("ftype").insertAdjacentHTML("beforeend", Object.entries(TYPES).map(([k, v]) => `<button type="button" class="kchip" data-k="${k}">${art(v.c, v.col)}${v.n}</button>`).join(""));
     $("ftype").querySelectorAll(".kchip").forEach(b => b.onclick = () => toggle(fType, b.dataset.k));
   }
   const regs = Object.entries(REG).filter(([k, r]) => r.open || (!r.ll && tips.some(t => t.r === k && !t.pending)));
@@ -398,13 +350,12 @@ function card(t) {
 function refresh() {
   updateRegions(); chips();
   const vis = tips.filter(t => !t.pending && shown(t));
-  tips.forEach(t => { const off = !shown(t); for (const e of [t.el, t.pin]) { e.classList.toggle("dim", off); e.tabIndex = off ? -1 : 0; } });
-  $("count").textContent = `${vis.length} ${vis.length === 1 ? "tip" : "tips"} on the reef`;
-  $("listnote").textContent = fType.size || fReg.size ? "Filtered. Tap a chip again to clear it." : "The same tips as the reef and map, for a quick scan.";
+  tips.forEach(t => { const off = !shown(t); t.pin.classList.toggle("dim", off); t.pin.tabIndex = off ? -1 : 0; });
+  $("listnote").textContent = fType.size || fReg.size ? "Filtered. Tap a chip again to clear it." : "The same tips as the map, for a quick scan.";
   $("list").innerHTML = vis.length ? vis.map(card).join("") : `<p>No tips match those filters yet.</p>`;
   $("list").querySelectorAll("h3 button").forEach(c => c.onclick = () => {
     const t = find(c.dataset.id); goTo(stageWrap); open(t.id);
-    if (view === "map" && t.ll) fly(Math.max(M.k, 4.2 / M.b), WX(t.ll[0]), WY(t.ll[1]));
+    if (t.ll) fly(Math.max(M.k, 4.2 / M.b), WX(t.ll[0]), WY(t.ll[1]));
   });
   render();
 }
@@ -413,11 +364,11 @@ function refresh() {
 function relBtn(o) { const T = TYPES[o.t]; return `<button type="button" data-id="${esc(o.id)}">${art(T.c, T.col)}${esc(o.title)}</button>`; }
 function open(id) {
   const t = find(id); if (!t) return;
-  for (const o of tips) { o.el.classList.remove("sel"); o.pin.classList.remove("sel"); }
-  sel = id; t.el.classList.add("sel"); t.pin.classList.add("sel");
+  for (const o of tips) o.pin.classList.remove("sel");
+  sel = id; t.pin.classList.add("sel");
   const T = TYPES[t.t];
   $("skind").innerHTML = art(T.c, T.col) + "<span></span>";
-  $("skind").querySelector("span").textContent = `${T.n} (${T.lab.toLowerCase()}), ${t.place}`;
+  $("skind").querySelector("span").textContent = `${T.n}, ${t.place}`;
   $("stitle").textContent = t.title; $("snote").textContent = t.note;
   const kids = tips.filter(o => o.in === t.id && !o.pending), par = t.in && find(t.in);
   $("srel").hidden = !kids.length && !par;
@@ -431,21 +382,13 @@ function open(id) {
   $("sby").textContent = t.pending ? "Waiting for review. Only you can see this, and only until you leave the page." : (t.by || "From a DiveFolk diver");
   sheet.hidden = false;
 }
-function close() { for (const o of tips) { o.el.classList.remove("sel"); o.pin.classList.remove("sel"); } sel = null; sheet.hidden = true; }
+function close() { for (const o of tips) o.pin.classList.remove("sel"); sel = null; sheet.hidden = true; }
 $("close").onclick = close;
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.hidden) close(); });
-$("bubble").onclick = () => {
-  const t = find(sel); if (!t || reduce) return;
-  const el = view === "map" ? t.pin : t.el, r = el.getBoundingClientRect(), s = $("stage").getBoundingClientRect();
-  for (let i = 0; i < 7; i++) { const b = document.createElement("span"); b.className = "bub"; b.style.left = (r.left - s.left + r.width / 2 + (i - 3) * 7) + "px"; b.style.top = (r.top - s.top + 6) + "px"; b.style.animationDelay = (i * .09) + "s"; $("stage").appendChild(b); setTimeout(() => b.remove(), 2400); }
-};
-if (reduce) $("bubble").hidden = true;
-$("pause").onclick = () => { paused = !paused; $("pause").textContent = paused ? "Let them swim" : "Pause the reef"; };
-if (reduce) $("pause").hidden = true;
 $("goform").onclick = e => { e.preventDefault(); goTo($("form"), () => $("place").focus({preventScroll: true})); };
 
 /* drop a tip: opens the diver's own email app with the tip filled in, addressed to hello@divefolk.com */
-$("pick").insertAdjacentHTML("beforeend", Object.entries(TYPES).map(([k, v]) => `<label><input type="radio" name="trkind" value="${k}" ${k === "site" ? "checked" : ""}>${art(v.c, v.col)}<span>${v.lab}<br>${v.n}</span></label>`).join(""));
+$("pick").insertAdjacentHTML("beforeend", Object.entries(TYPES).map(([k, v]) => `<label><input type="radio" name="trkind" value="${k}" ${k === "site" ? "checked" : ""}>${art(v.c, v.col)}<span>${v.n}</span></label>`).join(""));
 $("region").innerHTML = `<option value="" selected disabled>Pick an area</option>` + Object.entries(REG).filter(([k, v]) => v.ll).map(([k, v]) => `<option value="${k}">${esc(v.n)}</option>`).join("") + `<option value="any">Anywhere (travel companies, general tips)</option>`;
 $("form").addEventListener("submit", e => {
   e.preventDefault();
@@ -455,32 +398,29 @@ $("form").addEventListener("submit", e => {
   if (!r || !kind || !v("place") || !v("title") || !v("note") || !pub) return say("Please pick a kind of tip and fill in where, the area, a title and your tip.");
   const T = TYPES[kind], R = REG[r], first = R.ll && !R.open;
   const body = [
-    "Tip for the DiveFolk Tip Reef", "",
-    "Kind: " + T.n + " (" + T.lab.toLowerCase() + ")",
+    "Tip for the DiveFolk Dive Tip Map", "",
+    "Kind: " + T.n,
     "Where: " + v("place"), "Area: " + R.n,
     "Title: " + v("title"), "Tip: " + v("note"),
     "Website: " + (v("web") || "none"),
     "First name: " + (v("by") || "not given"),
     "Publish with my first name? " + pub].join("\n");
-  location.href = "mailto:hello@divefolk.com?subject=" + encodeURIComponent("Tip Reef: " + v("title")) + "&body=" + encodeURIComponent(body);
+  location.href = "mailto:hello@divefolk.com?subject=" + encodeURIComponent("DiveFolk tip: " + v("title")) + "&body=" + encodeURIComponent(body);
   /* show it on this screen only, see-through, so the diver sees where it would go */
   const a = R.ll;
   const t = {id: "u" + (uid++), t: kind, r, title: v("title"), place: v("place"), note: v("note"), pending: true, ph: Math.random() * 6,
     ll: a ? [a[0] + (Math.random() - .5) * R.rx * .6, a[1] + (Math.random() - .5) * R.ry * .6] : null};
   tips.push(t); make(t);
-  if (T.plant) t.el.classList.add("grow"); else { t.dir = Math.random() < .5 ? 1 : -1; t.sp = 16; t.x = t.dir > 0 ? -170 : W + 20; }
-  layout(); refresh();
-  say("Your email app should open with your tip filled in. Press Send there to get it to Alex, who reads every tip before it joins the reef. "
+  refresh();
+  say("Your email app should open with your tip filled in. Press Send there to get it to Alex, who reads every tip before it goes on the map. "
     + (first ? `It would be the first for ${R.n}, so approving it opens that part of the map. ` : "")
-    + "If no email opened, send your tip to hello@divefolk.com. Your " + T.lab.toLowerCase() + " shows see-through here until you leave the page.");
+    + "If no email opened, send your tip to hello@divefolk.com. Your tip shows as a see-through pin on the map until you leave the page.");
   $("form").reset();
 });
 
 /* start */
 stageWrap.hidden = false; $("nojs").hidden = true; $("form").hidden = false;
-drawMap(); tips.forEach(make); refresh(); layout();
-new ResizeObserver(layout).observe(scroller);
-new ResizeObserver(() => { if (view === "map") mapSize(); }).observe(mapEl);
-if (!reduce) for (let i = 0; i < 10; i++) { const b = document.createElement("span"); b.className = "amb"; b.style.left = (5 + i * 9.5) + "%"; b.style.animationDelay = (-i * 1.3) + "s"; b.style.animationDuration = (7 + i % 4 * 2) + "s"; b.setAttribute("aria-hidden", "true"); reef.insertBefore(b, layer); }
-requestAnimationFrame(loop);
+drawMap(); tips.forEach(make); refresh();
+loadWorld(); mapSize(); render();
+new ResizeObserver(() => mapSize()).observe(mapEl);
 })();
