@@ -566,6 +566,7 @@ a.join:hover { filter: brightness(1.08); }
 /* Dive computers 2026 article */
 .dc-top { display: grid; grid-template-columns: 180px 1fr; gap: 18px; align-items: start; }
 .dc-fig { margin: 0; display: grid; gap: 6px; justify-items: center; text-align: center; }
+.dc-img { width: 180px; height: 180px; border-radius: 16px; background: #fff; object-fit: contain; display: block; }
 .dc-ph { width: 180px; height: 150px; border-radius: 16px; background: linear-gradient(160deg, var(--ocean), var(--lagoon)); color: #fff; display: grid; place-content: center; gap: 4px; text-align: center; padding: 10px; }
 .dc-ph-maker { font: 600 0.75rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; opacity: .85; }
 .dc-ph-model { font: 700 1.35rem/1.15 var(--display); }
