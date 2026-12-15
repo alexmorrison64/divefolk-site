@@ -104,7 +104,7 @@
     <div class="vn-row" id="vn-resetrow" hidden><button class="btn ghost vn-small-btn" type="button" id="vn-reset">Microphone stuck? Reset it</button></div>
     <label for="vn-answer" class="small">Your answer (you can fix it here)</label>
     <textarea id="vn-answer" rows="5"></textarea>
-    <div class="vn-fix" id="vn-fix" aria-live="polite"></div>
+    <div class="vn-fix" id="vn-fix"></div>
     <details id="vn-names"><summary class="small">Add a name it keeps getting wrong</summary>
       <p class="small muted" style="margin:6px 0">A dive site, buddy, guide or boat. DiveFolk will offer it when it hears something close. Saved only on this device.</p>
       <div class="vn-addname"><input id="vn-newname" type="text" autocomplete="off" aria-label="Name to add"><button class="btn ghost vn-small-btn" type="button" id="vn-addname">Add</button></div>
@@ -248,7 +248,7 @@
   function setMic(on) {
     const b = $('vn-mic');
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.querySelector('span').textContent = on ? 'Listening... tap to pause' : 'Tap to answer';
+    b.querySelector('span').textContent = on ? 'Listening... tap to pause' : (SR ? 'Tap to answer' : 'Type your answer');
     const dot = b.querySelector('.vn-dot');
     if (on && !dot) b.insertAdjacentHTML('afterbegin', '<i class="vn-dot" aria-hidden="true"></i>');
     if (!on && dot) dot.remove();
@@ -370,7 +370,7 @@
   }
   // Short buddy answers are names; remember them for next time.
   function learnNames(d) {
-    String(d.answers.buddy || '').split(/,|;|\band\b|&|\//i).forEach(x => { x = x.trim().replace(/[.!]+$/, ''); if (x && x.split(/\s+/).length <= 3) keepName(x); });
+    String(d.answers.buddy || '').split(/,|;|\band\b|&|\//i).forEach(x => { x = x.trim().replace(/[.!]+$/, ''); if (x && x.split(/\s+/).length <= 3 && !/^(uh+|um+|er+|hm+|no|none|nobody|no one|no buddy|solo|alone|myself|me|n\/a|na)$/i.test(x)) keepName(x); });
   }
   const norm = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
   function lev(a, b) {
@@ -500,7 +500,18 @@
     if (n >= Q.length) { review(); return; }
     ask(n, listen && voiceMode);
   }
-  $('vn-go').addEventListener('click', () => begin(newDive()));
+  $('vn-go').addEventListener('click', () => {
+    // Never lose a half-finished dive: move it to the saved list before starting a new one.
+    const old = store.draft;
+    if (old && Object.values(old.answers || {}).some(Boolean)) {
+      old.saved = Date.now(); old.unfinished = true;
+      const k = store.dives.findIndex(d => d.id === old.id);
+      if (k >= 0) store.dives[k] = old; else store.dives.push(old);
+      store.draft = null; persist(); list();
+      $('vn-cando').textContent = 'Your unfinished dive is under Saved dives. Open it there to finish it.';
+    }
+    begin(newDive());
+  });
   $('vn-resume').addEventListener('click', () => { begin(store.draft); });
   $('vn-mic').addEventListener('click', async () => {
     if (busy) return;  // ignore extra taps while the microphone is stopping or starting
@@ -518,6 +529,7 @@
   });
   $('vn-reset').addEventListener('click', resetMic);
   show('vn-resetrow', !!SR);
+  if (!SR) setMic(false);  // no speech to text here, so the button just says to type
   $('vn-answer').addEventListener('focus', async () => { if (wantListen) { voiceMode = false; await stopListening(); $('vn-status').textContent = 'Paused while you type.'; } });
   $('vn-answer').addEventListener('input', () => { if (!wantListen) saveDraft(); fixSoon(); });
   $('vn-next').addEventListener('click', () => go(1));
@@ -538,7 +550,7 @@
       const t = document.createElement('textarea'); t.dataset.k = q.k; t.value = dive.answers[q.k] || '';
       const fx = document.createElement('div'); fx.className = 'vn-fix';
       let ft = null;
-      t.addEventListener('input', () => { dive.answers[q.k] = t.value.trim(); store.draft = dive; persist(); clearTimeout(ft); ft = setTimeout(() => drawFix(t, fx, false), 300); });
+      t.addEventListener('input', () => { dive.answers[q.k] = t.value.trim(); if (checkFrom !== 'list') { store.draft = dive; persist(); } clearTimeout(ft); ft = setTimeout(() => drawFix(t, fx, false), 300); });
       l.appendChild(t); $('vn-review').appendChild(l); $('vn-review').appendChild(fx); drawFix(t, fx, false);
     });
     $('vn-check').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -550,17 +562,24 @@
   $('vn-save').addEventListener('click', () => {
     const k = store.dives.findIndex(d => d.id === dive.id);
     dive.saved = Date.now(); learnNames(dive);
+    delete dive.unfinished;
     if (k >= 0) store.dives[k] = dive; else store.dives.push(dive);
-    store.draft = null; dive = null; persist();
-    show('vn-check', false); show('vn-start', true); list();
+    if (store.draft && store.draft.id === dive.id) store.draft = null;
+    dive = null; persist();
+    show('vn-check', false); show('vn-start', true); list(); leaveSteps();
     $('vn-expmsg').textContent = 'Saved on this device.';
     $('vn-saved').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   $('vn-discard').addEventListener('click', () => {
     if (!confirm('Delete this dive\'s notes? This can\'t be undone.')) return;
-    store.dives = store.dives.filter(d => d.id !== dive.id); store.draft = null; dive = null; persist();
-    show('vn-check', false); show('vn-start', true); list();
+    store.dives = store.dives.filter(d => d.id !== dive.id);
+    if (store.draft && store.draft.id === dive.id) store.draft = null;
+    dive = null; persist();
+    show('vn-check', false); show('vn-start', true); list(); leaveSteps();
   });
+
+  // After Save or Delete, drop this dive's back-button steps so one Back press leaves the page again.
+  function leaveSteps() { if (history.state && history.state.vn === 'check') { try { history.go(checkFrom === 'list' ? -1 : -2); } catch (e) {} } }
 
   // ---------- saved dives ----------
   const title = d => (d.answers.dive || 'Dive with no name').slice(0, 70);
@@ -569,7 +588,7 @@
     store.dives.forEach(d => {
       const li = document.createElement('li');
       const b = document.createElement('b'); b.textContent = title(d);
-      const s = document.createElement('span'); s.className = 'small muted'; s.textContent = 'Saved ' + fmtDate(d.created);
+      const s = document.createElement('span'); s.className = 'small muted'; s.textContent = (d.unfinished ? 'Not finished, started ' : 'Saved ') + fmtDate(d.created);
       const e = document.createElement('button'); e.type = 'button'; e.className = 'btn ghost vn-small-btn'; e.textContent = 'Open';
       e.addEventListener('click', () => { dive = JSON.parse(JSON.stringify(d)); show('vn-start', false); show('vn-ask', false); review('list'); });
       li.append(b, s, e); ul.appendChild(li);
@@ -599,7 +618,7 @@
     const blob = new Blob([asText() + '\n'], { type: 'text/plain' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
     a.download = 'divefolk-dive-notes-' + new Date().toISOString().slice(0, 10) + '.txt';
-    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 30000);
     $('vn-expmsg').textContent = 'Downloaded. Check your Downloads or Files app.';
   });
   $('vn-wipe').addEventListener('click', () => {

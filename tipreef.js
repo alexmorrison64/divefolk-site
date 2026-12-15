@@ -91,7 +91,7 @@ function loadWorld() {
   if (worldAsked || window.DF_WORLD) return; worldAsked = true;
   const sc = document.createElement("script"); sc.src = "tipreef-world.js"; sc.async = true;
   sc.onload = () => { if (window.DF_WORLD) $("land").setAttribute("d", window.DF_WORLD); };
-  sc.onerror = () => { worldAsked = false; };
+  sc.onerror = () => { worldAsked = false; let n = document.getElementById("tr-loading"); if (!n) { n = document.createElement("p"); n.id = "tr-loading"; n.className = "tr-loading small"; n.setAttribute("role", "status"); $("map").appendChild(n); } n.textContent = "The map outline couldn't load. Reload the page to try again; the tips are listed below."; n.hidden = false; };
   document.head.appendChild(sc);
 }
 function drawMap() {
@@ -157,7 +157,7 @@ function loadDetail() {
   if (detAsked) return; detAsked = true;
   // The detail file is large (about 1.8 MB), so say so while it loads on a slow connection.
   let note = document.getElementById("tr-loading");
-  if (!note) { note = document.createElement("p"); note.id = "tr-loading"; note.className = "tr-loading small"; note.setAttribute("role", "status"); $("tr-map").appendChild(note); }
+  if (!note) { note = document.createElement("p"); note.id = "tr-loading"; note.className = "tr-loading small"; note.setAttribute("role", "status"); $("map").appendChild(note); }
   note.textContent = "Loading coastlines, rivers and roads..."; note.hidden = false;
   const sc = document.createElement("script"); sc.src = "tipreef-detail.js"; sc.async = true;
   sc.onload = () => { note.hidden = true; if (window.DF_DETAIL) { DET = window.DF_DETAIL; buildDetail(); render(); } };
@@ -381,8 +381,10 @@ function open(id) {
   }
   $("sby").textContent = t.pending ? "Waiting for review. Only you can see this, and only until you leave the page." : (t.by || "From a DiveFolk diver");
   sheet.hidden = false;
+  $("stitle").focus({preventScroll: true});
+  if (matchMedia("(max-width:600px)").matches) sheet.scrollIntoView({block: "nearest", behavior: reduce ? "auto" : "smooth"});
 }
-function close() { for (const o of tips) o.pin.classList.remove("sel"); sel = null; sheet.hidden = true; }
+function close() { const was = sel && find(sel); for (const o of tips) o.pin.classList.remove("sel"); sel = null; sheet.hidden = true; if (was && was.pin && was.pin.tabIndex === 0) was.pin.focus({preventScroll: true}); }
 $("close").onclick = close;
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.hidden) close(); });
 $("goform").onclick = e => { e.preventDefault(); goTo($("form"), () => $("place").focus({preventScroll: true})); };

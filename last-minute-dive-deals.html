@@ -49,7 +49,7 @@
 
 <section class="band tc" id="spots-open" style="padding-top:0"><div class="wrap">
   <h2 id="spots-open-leaving-in-the-next-60-days">Spots open, leaving in the next 60 days</h2>
-  <p class="small muted">From our <a href="group-dive-trips.html">group trip calendar</a>: trips whose organizer's page says there's space. These are the organizer's regular prices unless they say otherwise, but it never hurts to ask about a last minute rate. Spaces go fast, so confirm with the organizer before you book flights.</p>
+  <p class="small muted">From our <a href="group-dive-trips.html">group trip calendar</a>: trips whose organizer's page says there's space. These are the organizer's regular prices unless they say otherwise, but it never hurts to ask about a last minute rate. Spaces go fast, so confirm with the organizer before you book flights. Spots and prices are as each organizer's page showed when we checked it, between December 13, 2026 and December 14, 2026.</p>
   <p class="tc-count" id="lmcount" role="status">8 trips</p>
   <div id="lmopen">
     <article class="tc-trip" data-op="dvn" data-region="Maldives" data-kind="Liveaboard" data-start="2026-12-27" data-end="2027-01-03" data-open="page" data-sold="0" id="trip-dvn-maldives-liveaboard-2026-12-27" data-text="maldives liveaboard  maldives maldives emperor explorer (liveaboard) diventures maldives liveaboard">
@@ -594,7 +594,7 @@
   <article class="card" id="more-deals">
     <h2 id="last-minute-deals-can-also-be-found-here">Last minute deals can also be found here</h2>
     <p>Booking agents post discounted spots on liveaboards and dive resorts, often for trips leaving within a few weeks. Their lists change daily, so we link to them rather than copy them.</p>
-    <ul class="checks"><li><a href="https://www.scubatravel.com/lastminute/lastminute.php" rel="noopener">Scuba Travel last minute offers</a>. <span class="muted">A UK booking agent's list of hundreds of discounted liveaboard and resort trips worldwide. Prices are in British pounds.</span></li><li><a href="https://sunrise-divers.com/last-minute" rel="noopener">Sunrise Divers last minute deals</a>. <span class="muted">A Thailand-based booking agent's liveaboard deals, mostly in Asia. Prices are shown in US dollars, euros or Thai baht.</span></li><li><a href="https://divehappy.com/last-minute-liveaboard-deals" rel="noopener">Dive Happy last minute liveaboard deals</a>. <span class="muted">A monthly roundup of discounted liveaboards, mostly in Asia. Its links go to LiveAboard.com to book.</span></li></ul>
+    <ul class="checks"><li><a href="https://www.scubatravel.com/lastminute/lastminute.php" rel="noopener">Scuba Travel last minute offers</a>. <span class="muted">A UK booking agent's list of hundreds of discounted liveaboard and resort trips worldwide. Prices are in British pounds.</span></li><li><a href="https://sunrise-divers.com/last-minute" rel="noopener">Sunrise Divers last minute deals</a>. <span class="muted">A Thailand-based booking agent's liveaboard deals, mostly in Asia. Prices are shown in US dollars, euros or Thai baht.</span></li><li><a href="https://divehappy.com/last-minute-liveaboard-deals" rel="noopener">Dive Happy last minute liveaboard deals</a>. <span class="muted">A monthly roundup of discounted liveaboards in Asia, Egypt, the Galapagos and the Caribbean. Its links go to LiveAboard.com to book.</span></li></ul>
     <p class="small muted">DiveFolk isn't paid by these sites and doesn't book trips. Check what's included (flights, park fees, tips) and the cancellation terms before you pay.</p>
   </article>
   <article class="card" id="shops">
@@ -609,7 +609,7 @@
       <li>Any terms, like a deposit or the certification needed</li>
       <li>The last day the offer stands, and a link to the trip or how to book</li>
     </ul>
-    <p class="small muted">Each deal comes down after the end date you give us, and we tell divers to confirm with you before they book. We don't take bookings or get paid. Your regular trips can go in the <a href="group-dive-trips.html#list-your-trips">trip calendar</a> too.</p>
+    <p class="small muted">We look over each deal before it goes up. Each deal comes down after the end date you give us, and we tell divers to confirm with you before they book. We don't take bookings or get paid. Your regular trips can go in the <a href="group-dive-trips.html#list-your-trips">trip calendar</a> too.</p>
   </article>
 </div></section>
 
@@ -649,6 +649,7 @@
   var an = document.getElementById("lmaskn"); if (an) { an.textContent = a; an.closest("details").hidden = a === 0; }
   var el = document.getElementById("lmcount"); if (el) el.textContent = n + (n === 1 ? " trip" : " trips");
   var none = document.getElementById("lmnone"); if (none) none.hidden = n > 0;
+  document.querySelectorAll(".lm-deal").forEach(function (c) { c.hidden = Date.parse(c.dataset.ends + "T00:00:00Z") < t; });
 })();
 </script>
 <script src="updates.js?v=4b033319" defer></script>

@@ -72,7 +72,10 @@
 .tr-hint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(2,29,51,.92);border-radius:999px;padding:8px 16px;font:700 .9rem var(--body);z-index:6;pointer-events:none;margin:0;max-width:none}
 /* detail card */
 .tr-sheet{position:absolute;left:12px;bottom:12px;width:min(400px,calc(100% - 24px));background:var(--note);color:var(--noteink);border-radius:14px;padding:16px 18px 14px;z-index:6;box-shadow:0 10px 30px rgba(0,15,30,.45);cursor:auto;display:grid;gap:8px}
-.tr-sheet h3{font-size:1.45rem;padding-right:40px;color:var(--noteink)}
+.tr-sheet h2,.tr-sheet h3{font-size:1.45rem;padding-right:40px;color:var(--noteink)}
+.tr-sheet h2:focus{outline:none}
+.pin.dim{opacity:.12;pointer-events:none}
+.pin.pending .head{opacity:.6}
 .tr-sheet .kind{display:flex;align-items:center;gap:8px;font:700 .85rem var(--body);color:#3c6280}
 .tr-sheet .kind svg{width:36px;height:28px;flex:none}
 .tr-sheet p{margin:0;font-size:1rem}
