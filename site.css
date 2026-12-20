@@ -598,3 +598,12 @@ a.join:hover { filter: brightness(1.08); }
   .subnav a { min-height: 44px; display: inline-flex; align-items: center; }
   .fcols ul { gap: 0; }
 }
+
+/* Explore page (p_explore.py): one box per menu section, each page with a short note */
+.exgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; align-items: start; }
+.ex-box h2 { font-size: var(--step-1); margin: 0 0 4px; }
+.ex-box h2 a { text-decoration: none; }
+.ex-box .ex-sub { margin: 12px 0 4px; font-weight: 700; font-size: .85rem; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); }
+.ex-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.ex-list a { font-weight: 700; }
+.ex-list span { display: block; font-size: .95rem; color: var(--ink-soft); line-height: 1.4; }

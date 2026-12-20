@@ -27,7 +27,7 @@
   var loading = null;
   function load() {
     if (!loading) loading = fetch('search-index.json').then(function (r) { return r.json(); }).then(function (d) {
-      d.forEach(function (e) { e._t = norm(e.t); e._x = norm(e.x); e._p = norm(e.p); }); index = d; return d;
+      d.forEach(function (e) { e._t = norm(e.t); e._x = norm(e.x); e._p = norm(e.p); e._k = norm(e.k || ''); }); index = d; return d;
     }).catch(function () { loading = null; return null; });
     return loading;
   }
@@ -42,11 +42,11 @@
     if (!words.length) return hideList();
     var best = {};
     index.forEach(function (e) {
-      var t = e._t, x = e._x, p = e._p, score = 0;
+      var t = e._t, x = e._x, p = e._p, k = e._k, score = 0;
       for (var i = 0; i < words.length; i++) {
-        var w = words[i], inT = has(t, w), inX = has(x, w), inP = has(p, w);
-        if (!inT && !inX && !inP) return;
-        score += (inT ? 10 : 0) + (inP ? 3 : 0) + (inX ? 1 : 0);
+        var w = words[i], inT = has(t, w), inX = has(x, w), inP = has(p, w), inK = has(k, w);
+        if (!inT && !inX && !inP && !inK) return;
+        score += (inT ? 10 : 0) + (inK ? 15 : 0) + (inP ? 3 : 0) + (inX ? 1 : 0);
       }
       if (e.h === 1) score += 2;
       var page = e.u.split('#')[0];
