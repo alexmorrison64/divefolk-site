@@ -19,7 +19,7 @@
 <link rel="icon" href="img/favicon-64.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/atkinson-hyperlegible-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/bricolage-grotesque-normal-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="fonts.css?v=6c5af315">
-<link rel="stylesheet" href="site.css?v=07172ee0">
+<link rel="stylesheet" href="site.css?v=73664787">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "DiveFolk", "item": "https://divefolk.com/"}, {"@type": "ListItem", "position": 2, "name": "Logbook and dive data", "item": "https://divefolk.com/logbook.html"}, {"@type": "ListItem", "position": 3, "name": "Dive computer splitting one dive into two? How to fix it", "item": "https://divefolk.com/split-dives.html"}]}</script>
 
 </head>
@@ -92,24 +92,31 @@
   <p><a href="tech.html">More guides in Technology Explained</a></p>
 </div></section>
 
-<section class="band related" aria-labelledby="rel-h"><div class="wrap"><h2 id="rel-h">More on dive tech</h2><ul class="rel-list"><li><a href="which-dive-log-app.html">Which dive log app?</a></li><li><a href="logbook.html">The free DiveFolk Logbook</a></li><li><a href="tech.html">All of Technology Explained</a></li></ul></div></section>
-<section class="updates" aria-labelledby="upd-h"><div class="wrap">
-  <form id="updatesform" class="updates-form" method="post" action="#" novalidate>
-    <div class="stack" style="gap:4px">
-      <h2 id="upd-h">Get DiveFolk updates</h2>
-      <p>An email when we add a new tool or guide. About once a month, never more than that. Unsubscribe any time.</p>
+<section class="updates" id="newsletter" aria-labelledby="upd-h"><div class="wrap">
+  <form id="updatesform" class="updates-form card" method="post" action="#" novalidate>
+    <div class="updates-head">
+      <h2 id="upd-h">Get DiveFolk by email</h2>
+      <p>Our goal: the one diving email you need each week and, over time, one that fits what you're into.</p>
     </div>
+    <fieldset class="updates-picks">
+      <legend>Pick one or both</legend>
+      <label><input type="checkbox" name="upick" value="Weekly news"><span><b>Weekly news</b><br><span class="small">The diving news worth your time. Starting soon.</span></span></label>
+      <label><input type="checkbox" name="upick" value="Monthly updates"><span><b>Monthly DiveFolk updates</b><br><span class="small">New tools, guides and trip reports.</span></span></label>
+    </fieldset>
     <div class="updates-fields">
-      <label><span class="visually-hidden">First name</span><input name="uname" placeholder="First name" autocomplete="given-name" required></label>
-      <label><span class="visually-hidden">Email</span><input name="uemail" type="email" placeholder="Email" autocomplete="email" required></label>
-      <button class="btn" type="submit" disabled>Notify me</button>
+      <label>First name<input name="uname" autocomplete="given-name" required aria-describedby="upd-msg"></label>
+      <label>Email<input name="uemail" type="email" autocomplete="email" required aria-describedby="upd-msg"></label>
     </div>
-    <label class="check small"><input type="checkbox" name="uage">I am 13 or older.</label>
-    <p class="small muted">We never sell your information. <a href="privacy.html">Privacy</a></p>
+    <div class="updates-send">
+      <label><input type="checkbox" name="uage" aria-describedby="upd-msg"><span>I am 13 or older.</span></label>
+      <button class="btn" type="submit" disabled>Sign up</button>
+    </div>
+    <p class="formmsg" id="upd-msg" role="status" hidden></p>
+    <p class="small muted">Unsubscribe any time. We never sell your information. <a href="privacy.html">Privacy</a></p>
     <noscript><p class="small warn">This sign-up needs JavaScript. You can email hello@divefolk.com to be added instead.</p></noscript>
-    <p class="formmsg" role="status" hidden></p>
   </form>
 </div></section>
+<section class="band related" aria-labelledby="rel-h"><div class="wrap"><h2 id="rel-h">More on dive tech</h2><ul class="rel-list"><li><a href="which-dive-log-app.html">Which dive log app?</a></li><li><a href="logbook.html">The free DiveFolk Logbook</a></li><li><a href="tech.html">All of Technology Explained</a></li></ul></div></section>
 </main>
 <footer class="site-foot"><div class="wrap">
   <nav class="fcols" aria-label="Footer"><div><p class="fh"><a href="new-to-diving.html">Learn</a></p><ul><li><a href="thinking-about-diving.html">Thinking about diving?</a></li><li><a href="new-to-diving.html">New to diving</a></li><li><a href="ear-basics.html">Ear basics</a></li><li><a href="diving-with-a-newer-buddy.html">Diving with a newer buddy</a></li><li><a href="printables.html">Free printables</a></li><li><a href="ai.html">AI prompts for divers</a></li><li><a href="buying-dive-gear.html">Buying dive gear</a></li><li><a href="dive-computers-2026.html">Dive computers for 2026</a></li><li><a href="steel-vs-aluminum-tanks.html">Steel vs aluminum tanks</a></li><li><a href="wetsuits-and-drysuits.html">Wetsuits and drysuits</a></li></ul></div><div><p class="fh"><a href="where-to-dive-near-dc.html">Dive near DC</a></p><ul><li><a href="where-to-dive-near-dc.html">All sites and drive times</a></li><li><a href="lake-phoenix.html">Lake Phoenix, VA</a></li><li><a href="lake-allure.html">Lake Allure, PA</a></li><li><a href="willow-springs.html">Willow Springs, PA</a></li><li><a href="lake-hydra.html">Lake Hydra, PA</a></li><li><a href="summersville-lake.html">Summersville Lake, WV</a></li><li><a href="virginia-beach-wrecks.html">Virginia Beach wrecks</a></li><li><a href="nc-wrecks.html">North Carolina shipwrecks</a></li><li><a href="lakes-and-quarries.html">Best US lakes and quarries</a></li></ul></div><div><p class="fh"><a href="group-dive-trips.html">Trips and travel</a></p><ul><li><a href="group-dive-trips.html">Dive trip calendar</a></li><li><a href="last-minute-dive-deals.html">Last minute deals</a></li><li><a href="trips.html">Trip reports</a></li><li><a href="dive-tip-map.html">Dive Tip Map</a></li></ul></div><div><p class="fh"><a href="dive-shops.html">People and shops</a></p><ul><li><a href="dive-shops.html">Dive shops near me</a></li><li><a href="dive-buddies.html">Find a dive buddy</a></li><li><a href="resources.html">Best of the diving web</a></li></ul></div><div><p class="fh"><a href="logbook.html">Logbook and dive data</a></p><ul><li><a href="logbook.html">DiveFolk Logbook</a></li><li><a href="talk-your-log.html">Talk your log</a></li><li><a href="dive-voice-notes.html">Dive voice notes</a></li><li><a href="which-dive-log-app.html">Which dive log app?</a></li><li><a href="tech.html">Technology explained</a></li><li><a href="split-dives.html">Why your computer splits dives</a></li></ul></div><div><p class="fh"><a href="news.html">Stories and news</a></p><ul><li><a href="news.html">DiveFolk News</a></li><li><a href="news-archive.html">Past weeks of news</a></li><li><a href="divers-you-meet.html">The divers you meet</a></li><li><a href="readers-choice-2027.html">Readers Choice 2027, checked</a></li></ul></div><div><p class="fh">DiveFolk</p><ul><li><a href="index.html">Home</a></li><li><a href="explore.html">Explore DiveFolk</a></li><li><a href="commons.html#all">Everything on DiveFolk</a></li><li><a href="about.html">About</a></li><li><a href="join.html">Join free</a></li><li><a href="privacy.html">Privacy</a></li><li><a href="review-policy.html">Review policy</a></li><li><a href="terms.html">Terms</a></li></ul></div></nav>
@@ -118,7 +125,7 @@
   <p>&copy; 2026 DiveFolk</p>
 </div></footer>
 
-<script src="updates.js?v=4b033319" defer></script>
+<script src="updates.js?v=c3417624" defer></script>
 <script data-goatcounter="https://divefolk.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' src="goatcounter.js?v=120807cc" defer></script>
 <script src="visits.js?v=81836be1" defer></script>
 </body>

@@ -281,16 +281,28 @@ input[type=number] { width: 90px; }
 .howto h3 { font-size: 1.05rem; margin: 0 0 4px; }
 .howto p { margin: 0; }
 
-/* Get updates strip */
-.updates { background: var(--paper); border-top: 1px solid var(--line); }
-.updates .wrap { padding-block: 32px; }
-.updates-form { display: grid; gap: 14px; }
-.updates-form h2 { font-size: var(--step-1, 1.35rem); margin: 0; }
-.updates-form p { margin: 0; }
-.updates-fields { display: flex; flex-wrap: wrap; gap: 10px; }
-.updates-fields label { flex: 1 1 200px; min-width: 0; }
-.updates-fields input { width: 100%; background: var(--surface); }
-.updates-fields .btn { flex: 0 0 auto; }
+/* Newsletter box */
+.updates { background: var(--band); border-block: 1px solid var(--line); scroll-margin-top: 16px; }
+.updates .wrap { padding-block: 40px; }
+.updates-form { gap: 18px; max-width: 860px; margin-inline: auto; }
+.updates-head { display: grid; gap: 6px; }
+.updates-head p { text-wrap: pretty; }
+.updates-picks { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.updates-picks legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
+.updates-picks label { display: flex; gap: 12px; align-items: flex-start; min-width: 0; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; }
+.updates-picks label:hover, .updates-picks label:has(:checked) { border-color: var(--ocean); }
+.updates-picks label:has(:checked) { background: var(--band); }
+.updates input[type="checkbox"] { width: 22px; height: 22px; flex: none; margin: 3px 0 0; accent-color: var(--ocean); }
+.updates-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.updates-fields label { min-width: 0; display: grid; gap: 6px; font-weight: 700; }
+.updates-fields [aria-invalid="true"] { border-color: #B4501A; }
+.updates-send { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; }
+.updates-send label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+@media (max-width: 640px) {
+  .updates .wrap { padding-block: 28px; }
+  .updates-picks, .updates-fields { grid-template-columns: 1fr; }
+  .updates-send .btn { flex: 1 1 100%; }
+}
 
 /* Trip reports */
 .trip { gap: 16px; }

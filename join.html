@@ -19,7 +19,7 @@
 <link rel="icon" href="img/favicon-64.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preload" href="fonts/atkinson-hyperlegible-400-normal-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/bricolage-grotesque-normal-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="fonts.css?v=6c5af315">
-<link rel="stylesheet" href="site.css?v=07172ee0">
+<link rel="stylesheet" href="site.css?v=73664787">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "DiveFolk", "item": "https://divefolk.com/"}, {"@type": "ListItem", "position": 2, "name": "Join DiveFolk, free", "item": "https://divefolk.com/join.html"}]}</script>
 
 </head>
@@ -73,14 +73,18 @@
       <label class="check"><input type="checkbox" id="j-i4" name="interest" value="Gear">Gear advice</label>
     </fieldset>
     <label class="check"><input type="checkbox" id="j-age" name="age13" required>I am 13 or older.</label>
-    <label class="check"><input type="checkbox" id="j-ok" name="emails">It's OK to email me now and then about new DiveFolk tools. (Optional. We won't email you otherwise.)</label>
+    <fieldset>
+      <legend>Want DiveFolk by email? <span class="opt">(optional)</span></legend>
+      <label class="check"><input type="checkbox" id="j-weekly" name="emails" value="Weekly news">Weekly diving news (starting soon)</label>
+      <label class="check"><input type="checkbox" id="j-monthly" name="emails" value="Monthly updates">Monthly DiveFolk updates: new tools, guides and trip reports</label>
+      <p class="small muted">We'll only send what you tick. Unsubscribe any time.</p>
+    </fieldset>
     <div class="actions"><button class="btn" type="submit" disabled>Join DiveFolk</button></div>
     <noscript><p class="small warn">The Join form needs JavaScript. You can also email hello@divefolk.com to join.</p></noscript>
     <p class="small muted">We never sell your information. Your dive files are never part of this; they stay on your computer. Read our <a href="privacy.html">privacy policy</a>.</p>
     <p class="formmsg" id="joinmsg" role="status" hidden></p>
   </form>
 </div></section>
-
 
 
 </main>
@@ -135,7 +139,7 @@
     body.append(E.country, f.country.value.trim()); body.append(E.region, f.region.value.trim());
     body.append(E.years, f.years.value); body.append(E.dives, f.dives.value); body.append(E.cert, f.cert.value);
     body.append(E.interests, [...f.querySelectorAll('input[name=interest]:checked')].map(i => i.value).join(', '));
-    body.append(E.age13, 'Yes'); body.append(E.emails, f.emails.checked ? 'Yes' : 'No');
+    body.append(E.age13, 'Yes'); body.append(E.emails, [...f.querySelectorAll('input[name=emails]:checked')].map(i => i.value).join(', ') || 'No');
     btn.disabled = true; btn.textContent = 'Joining...';
     try {
       await fetch(ACTION, { method: 'POST', mode: 'no-cors', body });
@@ -149,7 +153,7 @@
   });
 })();
 </script>
-<script src="updates.js?v=4b033319" defer></script>
+<script src="updates.js?v=c3417624" defer></script>
 <script data-goatcounter="https://divefolk.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' src="goatcounter.js?v=120807cc" defer></script>
 <script src="visits.js?v=81836be1" defer></script>
 </body>
