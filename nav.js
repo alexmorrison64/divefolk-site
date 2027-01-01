@@ -6,7 +6,7 @@
   btns.forEach(function (b) {
     b.addEventListener('click', function () {
       var open = b.getAttribute('aria-expanded') === 'true';
-      closeAll(b); b.setAttribute('aria-expanded', open ? 'false' : 'true');
+      closeAll(b); closeLang(); b.setAttribute('aria-expanded', open ? 'false' : 'true');
     });
   });
   if (menu) menu.addEventListener('click', function () {
@@ -16,6 +16,65 @@
   });
   document.addEventListener('click', function (e) { if (!head.contains(e.target)) { if (!nav.classList.contains('open')) closeAll(); hideList(); } });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeAll(); hideList(); } });
+
+  // Language menu. Every choice is a plain link to this page in Google Translate.
+  var TR = /\.translate\.goog$/.test(location.hostname), lang = head.querySelector('.lang'), lbtn = lang && lang.querySelector('.lang-btn');
+  function closeLang(refocus) {
+    if (!lbtn || lbtn.getAttribute('aria-expanded') !== 'true') return;
+    lbtn.setAttribute('aria-expanded', 'false'); if (refocus) lbtn.focus();
+  }
+  if (lbtn) {
+    lbtn.addEventListener('click', function () {
+      var open = lbtn.getAttribute('aria-expanded') === 'true';
+      closeAll(); hideList(); lbtn.setAttribute('aria-expanded', open ? 'false' : 'true');
+    });
+    document.addEventListener('click', function (e) { if (!lang.contains(e.target)) closeLang(); });
+    lang.addEventListener('focusout', function (e) { if (e.relatedTarget && !lang.contains(e.relatedTarget)) closeLang(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeLang(lang.contains(document.activeElement)); });
+  }
+  if (TR) {
+    // Already translated: Google's own bar has the language picker. Links that DiveFolk's scripts add after
+    // the page loads would drop back to English, so send those to the translated page too.
+    if (lang) lang.hidden = true;
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+      var u; try { u = new URL(a.href); } catch (err) { return; }
+      if (u.hostname !== 'divefolk.com' || !/(\/|\.html)$/.test(u.pathname) || a.getAttribute('href').charAt(0) === '#') return;
+      u.hostname = location.hostname;
+      new URLSearchParams(location.search).forEach(function (v, k) { if (/^_x_tr_(sl|tl|hl)$/.test(k)) u.searchParams.set(k, v); });
+      a.href = u.href;
+    }, true);
+  } else if (lang) offerLanguage();
+
+  // If the browser's preferred language is one in the menu, offer it once, in that language. Never switches by itself.
+  function offerLanguage() {
+    var SAY = {
+      pt: ['Prefere ler em português?', 'Abrir em português', 'Tradução automática do Google', 'Agora não'],
+      es: ['¿Prefieres leer en español?', 'Abrir en español', 'Traducción automática de Google', 'Ahora no'],
+      fr: ['Vous préférez lire en français ?', 'Ouvrir en français', 'Traduction automatique de Google', 'Pas maintenant'],
+      de: ['Lieber auf Deutsch lesen?', 'Auf Deutsch öffnen', 'Automatische Übersetzung von Google', 'Jetzt nicht']
+    };
+    var KEY = 'dfLangOffer', code = null, full = '';
+    try { if (localStorage.getItem(KEY) === 'no') return; } catch (e) {}
+    (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']).some(function (l) {
+      var c = String(l).toLowerCase().split('-')[0];
+      if (c === 'en') return true;                    // they read English before any language we offer
+      if (SAY[c]) { code = c; full = l; return true; }
+      return false;
+    });
+    var link = code && lang.querySelector('a[hreflang="' + code + '"]');
+    if (!link) return;
+    var t = SAY[code], bar = document.createElement('aside');
+    bar.className = 'langoffer notranslate'; bar.lang = code; bar.setAttribute('translate', 'no'); bar.setAttribute('aria-label', t[0]);
+    bar.innerHTML = '<div class="wrap"><p><b></b> <small></small></p><a class="btn"></a><button type="button" class="btn ghost"></button></div>';
+    bar.querySelector('b').textContent = t[0]; bar.querySelector('small').textContent = t[2];
+    var go = bar.querySelector('a'), no = bar.querySelector('button');
+    go.textContent = t[1]; go.rel = 'nofollow'; no.textContent = t[3];
+    // Portugal's Portuguese is its own choice at Google; plain "pt" is Brazil's
+    go.href = /^pt-pt$/i.test(full) ? link.href.replace('&tl=pt&hl=pt&', '&tl=pt-PT&hl=pt-PT&') : link.href;
+    no.addEventListener('click', function () { bar.remove(); try { localStorage.setItem(KEY, 'no'); } catch (e) {} });
+    head.parentNode.insertBefore(bar, head);
+  }
 
   // header search: same scoring as search.html, top 6 pages
   var q = document.getElementById('hs-q'), list = document.getElementById('hs-list'), index = null, sel = -1;
